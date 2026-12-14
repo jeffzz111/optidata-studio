@@ -1,0 +1,575 @@
+@page "/borrow-return"
+@using csharp_blazor.Services
+@inject LibraryStore Store
+
+<PageTitle>Borrow-Return</PageTitle>
+
+<div class="page">
+    <div class="row between" style="align-items: flex-end">
+        <div>
+            <h1 class="page-title">Borrow &amp; Return</h1>
+            <p class="page-sub">Check out requested titles, collect rental fees and process returns.</p>
+        </div>
+        <div class="row">
+            <span class="muted fs-12">Borrower</span>
+            <select class="select" style="width: 240px" value="@memberId" @onchange="OnMemberChange">
+                @foreach (var member in members)
+                {
+                    <option value="@Fmt.Int(member["member_id"])">@Fmt.Text(member["name"])</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (profile is not null)
+    {
+        <section class="panel">
+            <div class="row" style="align-items: flex-start; gap: 24px">
+                <div class="row" style="gap: 12px; min-width: 260px">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: #262626; display: grid; place-items: center; font-weight: 600; font-size: 15px">@Initials</div>
+                    <div>
+                        <div class="row">
+                            <span class="fw-600">@Fmt.Text(profile["name"])</span>
+                            <span class="badge">@Fmt.Text(profile["status"])</span>
+                        </div>
+                        <div class="muted fs-12">@Fmt.Text(profile["email"])</div>
+                        <div class="muted fs-12">Member since @Fmt.Text(profile["joined"])</div>
+                    </div>
+                </div>
+                <div class="row flex-1" style="gap: 10px">
+                    <div class="kpi flex-1">
+                        <div class="kpi-value">@Fmt.Text(profile["active_loans"])</div>
+                        <div class="kpi-label">Active loans</div>
+                    </div>
+                    <div class="kpi flex-1">
+                        <div class="kpi-value" style="color: #f87171">@Fmt.Text(profile["overdue_loans"])</div>
+                        <div class="kpi-label">Overdue</div>
+                    </div>
+                    <div class="kpi flex-1">
+                        <div class="kpi-value">@Fmt.Text(profile["total_loans"])</div>
+                        <div class="kpi-label">Total loans</div>
+                    </div>
+                    <div class="kpi flex-1">
+                        <div class="kpi-value" style="color: #f87171">@Fmt.Money(Fmt.Double(profile["fine_due"]))</div>
+                        <div class="kpi-label">Fines due</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+    <div class="grid cols-main">
+        <div class="stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Requested books</div>
+                        <div class="panel-sub">Ask for titles, categories, publishers, publication years or ISBNs.</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2" style="gap: 8px">
+                    <input class="input flex-1" style="min-width: 240px" placeholder="Search by book name, author, category, publisher, year or ISBN…"
+                           @bind="search" @bind:event="oninput" />
+                    <select class="select" style="width: 170px" @bind="genreFilter">
+                        <option>All categories</option>
+                        @foreach (var genre in Genres)
+                        {
+                            <option>@genre</option>
+                        }
+                    </select>
+                    <select class="select" style="width: 210px" @bind="publisherFilter">
+                        <option>All publishers</option>
+                        @foreach (var publisher in Publishers)
+                        {
+                            <option>@publisher</option>
+                        }
+                    </select>
+                    <select class="select" style="width: 170px" @bind="yearFilter">
+                        <option>All years</option>
+                        <option>2020 and later</option>
+                        <option>2000 - 2019</option>
+                        <option>1980 - 1999</option>
+                        <option>Before 1980</option>
+                    </select>
+                </div>
+
+                <div class="row between">
+                    <span class="muted fs-12">@FilteredBooks.Count title(s) match the request</span>
+                    @if (FiltersActive)
+                    {
+                        <button class="btn btn-ghost btn-sm" @onclick="ResetFilters">Reset filters</button>
+                    }
+                </div>
+
+                <div class="tree-scroll mt-2">
+                    @if (FilteredBooks.Count == 0)
+                    {
+                        <p class="muted" style="text-align: center; padding: 24px 0">No books match this request.</p>
+                    }
+                    @foreach (var group in GroupedBooks)
+                    {
+                        <details class="tree-group" open>
+                            <summary>
+                                @group.Key
+                                <span class="count">@group.Value.Count(book => selectedIds.Contains(BookId(book)))/@group.Value.Count</span>
+                            </summary>
+                            @foreach (var book in group.Value)
+                            {
+                                <div class="tree-row @(OutOfStock(book) ? "oos" : "")">
+                                    <input type="checkbox" class="checkbox"
+                                           checked="@selectedIds.Contains(BookId(book))"
+                                           disabled="@OutOfStock(book)"
+                                           @onchange="eventArgs => ToggleBook(BookId(book), eventArgs.Value is bool flag && flag)" />
+                                    <div class="flex-1">
+                                        <div class="row">
+                                            <span class="book-title @(OutOfStock(book) ? "oos" : "")">@Fmt.Text(book["title"])</span>
+                                            @if (OutOfStock(book))
+                                            {
+                                                <span class="badge badge-red">Out of stock</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="muted fs-10">@Fmt.Int(book["available"]) of @Fmt.Int(book["copies_total"]) available</span>
+                                            }
+                                        </div>
+                                        <span class="book-meta">@Fmt.Text(book["author"]) · @Fmt.Text(book["publisher"]) · @Fmt.Int(book["published"]) · ISBN @Fmt.Text(book["isbn"])</span>
+                                    </div>
+                                    <span class="muted mono">@Fmt.Money(ComputeService.RentalFee(Fmt.Int(book["pages"])))</span>
+                                </div>
+                            }
+                        </details>
+                    }
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Checkout</div>
+                        <div class="panel-sub">Rental fees are collected before the books leave the desk.</div>
+                    </div>
+                </div>
+
+                @if (SelectedBooks.Count == 0)
+                {
+                    <p class="muted">Select available titles in the tree to build the final selection.</p>
+                }
+                else
+                {
+                    @foreach (var book in SelectedBooks)
+                    {
+                        <div class="list-row">
+                            <span class="truncate">@Fmt.Text(book["title"])</span>
+                            <span class="row">
+                                <span class="muted mono">@Fmt.Money(ComputeService.RentalFee(Fmt.Int(book["pages"])))</span>
+                                <button class="btn btn-ghost btn-icon" @onclick="() => ToggleBook(BookId(book), false)">✕</button>
+                            </span>
+                        </div>
+                    }
+                }
+
+                <div class="row mt-2" style="gap: 12px; align-items: flex-end">
+                    <div class="form-field">
+                        <label class="form-label">Borrow length (days)</label>
+                        <input type="number" class="input" min="1" max="90" style="width: 140px" @bind="borrowDays" />
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Due date</label>
+                        <div class="input" style="width: 150px">@DueDate</div>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Payment method</label>
+                        <select class="select" style="width: 140px" @bind="paymentMethod">
+                            <option>Card</option>
+                            <option>Cash</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row between mt-2" style="background: #141414; border: 1px solid #262626; border-radius: 10px; padding: 10px 14px">
+                    <div>
+                        <div class="kpi-label">Total rental fee</div>
+                        <div class="fs-18 fw-600">@Fmt.Money(TotalFee)</div>
+                    </div>
+                    <label class="row" style="gap: 8px; cursor: pointer">
+                        <span class="fs-12">Paid</span>
+                        <input type="checkbox" class="checkbox" style="margin-top: 0" @bind="paid" />
+                    </label>
+                </div>
+
+                <button class="btn btn-block mt-2" @onclick="RentSelected" disabled="@(!paid || SelectedBooks.Count == 0)">
+                    Rent @SelectedBooks.Count book(s)
+                </button>
+
+                @if (notice is not null)
+                {
+                    <div class="@(noticeIsError ? "error-text" : "success-text") mt-2">@notice</div>
+                }
+            </section>
+        </div>
+
+        <div class="stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Borrower reputation</div>
+                        <div class="panel-sub">Risk from overdue loans, late returns and unpaid fines.</div>
+                    </div>
+                </div>
+                <div class="rep-wrap">
+                    <div class="rep-scale">
+                        <span class="fs-10 muted">High</span>
+                        <div class="rep-bar">
+                            <div class="rep-marker" style="bottom: @(reputationScore.Risk)%"></div>
+                        </div>
+                        <span class="fs-10 muted">Low</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="row">
+                            <span style="width: 10px; height: 10px; border-radius: 50%; background: @BandColor"></span>
+                            <span class="fw-600" style="color: @BandColor">@reputationScore.Label</span>
+                        </div>
+                        <div class="row" style="align-items: baseline; gap: 4px">
+                            <span class="fs-22 fw-600" style="color: @BandColor">@reputationScore.Risk</span>
+                            <span class="muted fs-12">/ 100 risk</span>
+                        </div>
+                        <div class="muted fs-12">Credit standing: @(100 - reputationScore.Risk) / 100</div>
+                        <div class="row mt-2">
+                            <div class="kpi flex-1">
+                                <div class="kpi-value" style="font-size: 15px">@LateReturnsText</div>
+                                <div class="kpi-label">Late returns</div>
+                            </div>
+                            <div class="kpi flex-1">
+                                <div class="kpi-value" style="font-size: 15px">@AvgDaysLateText</div>
+                                <div class="kpi-label">Avg. days late</div>
+                            </div>
+                            <div class="kpi flex-1">
+                                <div class="kpi-value" style="font-size: 15px">@Fmt.Text(profile?["overdue_loans"])</div>
+                                <div class="kpi-label">Overdue now</div>
+                            </div>
+                            <div class="kpi flex-1">
+                                <div class="kpi-value" style="font-size: 15px">@Fmt.Money(Fmt.Double(profile?["fine_due"]))</div>
+                                <div class="kpi-label">Unpaid fines</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Active loans &amp; returns</div>
+                        <div class="panel-sub">@activeLoans.Count book(s) currently out.</div>
+                    </div>
+                </div>
+                @if (activeLoans.Count == 0)
+                {
+                    <p class="muted">No active loans for this member.</p>
+                }
+                @foreach (var loan in activeLoans)
+                {
+                    var overdue = Fmt.Int(loan["days_overdue"]) > 0;
+                    <div class="list-row">
+                        <div style="min-width: 0">
+                            <div class="truncate fw-600 fs-12">@Fmt.Text(loan["title"])</div>
+                            <div class="muted fs-11">@Fmt.Text(loan["genre"])</div>
+                        </div>
+                        <div>
+                            <div class="mono">@Fmt.Text(loan["due_date"])</div>
+                            <span class="@(overdue ? "badge badge-red" : "badge")">@(overdue ? $"{Fmt.Int(loan["days_overdue"])}d overdue" : "on time")</span>
+                        </div>
+                        <div class="mono muted">@Fmt.Int(loan["days_borrowed"]) d</div>
+                        <div>
+                            @if (Fmt.Double(loan["fine"]) > 0)
+                            {
+                                <div class="mono fs-11">@Fmt.Money(Fmt.Double(loan["fine"]))</div>
+                                <span class="@(Fmt.Int(loan["fine_paid"]) == 1 ? "badge badge-green" : "badge badge-red")">@(Fmt.Int(loan["fine_paid"]) == 1 ? "paid" : "unpaid")</span>
+                            }
+                            else
+                            {
+                                <span class="muted fs-11">–</span>
+                            }
+                        </div>
+                        <button class="btn btn-outline btn-sm" @onclick="() => OpenReturn(loan)">Return</button>
+                    </div>
+                }
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Recent returns</div>
+                        <div class="panel-sub">Returned loans and their fine status.</div>
+                    </div>
+                </div>
+                @if (recentReturns.Count == 0)
+                {
+                    <p class="muted">No returns yet for this member.</p>
+                }
+                @foreach (var loan in recentReturns)
+                {
+                    var late = Fmt.Double(loan["days_late"]) > 0;
+                    <div class="list-row">
+                        <div style="min-width: 0">
+                            <div class="truncate fs-12">@Fmt.Text(loan["title"])</div>
+                            <div class="muted fs-11">returned @Fmt.Text(loan["return_date"]) · @(late ? $"{Fmt.Int(loan["days_late"])}d late" : "on time")</div>
+                        </div>
+                        <div class="row">
+                            @if (Fmt.Double(loan["fine"]) > 0)
+                            {
+                                @if (Fmt.Int(loan["fine_paid"]) == 1)
+                                {
+                                    <span class="badge badge-green">paid</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-red">unpaid @Fmt.Money(Fmt.Double(loan["fine"]))</span>
+                                    <button class="btn btn-ghost btn-sm" @onclick="() => MarkPaidFor(loan)">Mark paid</button>
+                                }
+                            }
+                            else
+                            {
+                                <span class="badge">no fine</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+
+    @if (returnTarget is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal">
+                <div>
+                    <div class="panel-title">Return book</div>
+                    <div class="panel-sub">@Fmt.Text(returnTarget["title"])</div>
+                </div>
+                <div class="grid cols-2" style="gap: 8px">
+                    <div class="kpi">
+                        <div class="fs-12 fw-600">@Fmt.Text(returnTarget["loan_date"])</div>
+                        <div class="kpi-label">Loan date</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="fs-12 fw-600">@Fmt.Text(returnTarget["due_date"])</div>
+                        <div class="kpi-label">Due date</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="fs-12 fw-600">@Fmt.Int(returnTarget["days_borrowed"]) days</div>
+                        <div class="kpi-label">Days borrowed</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="fs-12 fw-600">@DaysOverdueText</div>
+                        <div class="kpi-label">Days overdue</div>
+                    </div>
+                </div>
+                <div class="row between" style="border: 1px solid #262626; border-radius: 10px; padding: 12px">
+                    <div>
+                        <div class="fs-12 fw-600">Fine payment</div>
+                        <div class="muted fs-11">@FineText</div>
+                    </div>
+                    <label class="row" style="gap: 8px; cursor: pointer">
+                        <span class="fs-12">Paid</span>
+                        <input type="checkbox" class="checkbox" style="margin-top: 0" @bind="returnFinePaid" disabled="@(Fmt.Double(returnTarget["fine"]) <= 0)" />
+                    </label>
+                </div>
+                <div class="row" style="justify-content: flex-end">
+                    <button class="btn btn-outline" @onclick="() => returnTarget = null">Cancel</button>
+                    <button class="btn" @onclick="ConfirmReturn">Confirm return</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Dictionary<string, object?>> members = [];
+    private int memberId;
+    private Dictionary<string, object?>? profile;
+    private Reputation reputationScore = new(0, "excellent", "Excellent standing");
+    private List<Dictionary<string, object?>> activeLoans = [];
+    private List<Dictionary<string, object?>> recentReturns = [];
+    private List<Dictionary<string, object?>> books = [];
+
+    private readonly HashSet<int> selectedIds = [];
+    private string search = "";
+    private string genreFilter = "All categories";
+    private string publisherFilter = "All publishers";
+    private string yearFilter = "All years";
+    private int borrowDays = 14;
+    private string paymentMethod = "Card";
+    private bool paid;
+    private string? notice;
+    private bool noticeIsError;
+    private Dictionary<string, object?>? returnTarget;
+    private bool returnFinePaid;
+
+    protected override void OnInitialized()
+    {
+        members = Store.Members();
+        memberId = members.Count > 0 ? Fmt.Int(members[0]["member_id"]) : 0;
+        Load();
+    }
+
+    private void Load()
+    {
+        profile = Store.MemberProfile(memberId);
+        if (profile is not null)
+        {
+            reputationScore = ComputeService.ScoreRisk(
+                Fmt.Int(profile["overdue_loans"]),
+                Fmt.Int(profile["late_returns"]),
+                Fmt.Int(profile["returned_loans"]),
+                Fmt.Double(profile["avg_days_late"]),
+                Fmt.Double(profile["fine_due"]));
+        }
+        activeLoans = Store.ActiveLoans(memberId);
+        recentReturns = Store.RecentReturns(memberId);
+        books = Store.Books();
+    }
+
+    private void OnMemberChange(ChangeEventArgs args)
+    {
+        memberId = int.TryParse(args.Value?.ToString(), out var parsed) ? parsed : 0;
+        selectedIds.Clear();
+        paid = false;
+        notice = null;
+        Load();
+    }
+
+    private static int BookId(Dictionary<string, object?> book) => Fmt.Int(book["book_id"]);
+    private static bool OutOfStock(Dictionary<string, object?> book) => Fmt.Int(book["available"]) <= 0;
+
+    private List<string> Genres => books.Select(book => Fmt.Text(book["genre"])).Distinct().Order().ToList();
+    private List<string> Publishers => books.Select(book => Fmt.Text(book["publisher"])).Distinct().Order().ToList();
+
+    private bool FiltersActive =>
+        search.Length > 0 || genreFilter != "All categories" ||
+        publisherFilter != "All publishers" || yearFilter != "All years";
+
+    private void ResetFilters()
+    {
+        search = "";
+        genreFilter = "All categories";
+        publisherFilter = "All publishers";
+        yearFilter = "All years";
+    }
+
+    private List<Dictionary<string, object?>> FilteredBooks
+    {
+        get
+        {
+            var needle = search.Trim().ToLowerInvariant();
+            return books.Where(book =>
+            {
+                if (genreFilter != "All categories" && Fmt.Text(book["genre"]) != genreFilter) return false;
+                if (publisherFilter != "All publishers" && Fmt.Text(book["publisher"]) != publisherFilter) return false;
+                if (!YearMatches(Fmt.Int(book["published"]))) return false;
+                if (needle.Length == 0) return true;
+                var haystack = string.Join(' ', new[] { "title", "author", "genre", "publisher", "isbn", "published" }
+                    .Select(key => Fmt.Text(book[key]))).ToLowerInvariant();
+                return haystack.Contains(needle);
+            }).ToList();
+        }
+    }
+
+    private bool YearMatches(int published) => yearFilter switch
+    {
+        "2020 and later" => published >= 2020,
+        "2000 - 2019" => published is >= 2000 and < 2020,
+        "1980 - 1999" => published is >= 1980 and < 2000,
+        "Before 1980" => published < 1980,
+        _ => true,
+    };
+
+    private List<KeyValuePair<string, List<Dictionary<string, object?>>>> GroupedBooks =>
+        FilteredBooks
+            .GroupBy(book => Fmt.Text(book["genre"]))
+            .OrderBy(group => group.Key)
+            .Select(group => new KeyValuePair<string, List<Dictionary<string, object?>>>(group.Key, group.ToList()))
+            .ToList();
+
+    private List<Dictionary<string, object?>> SelectedBooks =>
+        books.Where(book => selectedIds.Contains(BookId(book)))
+            .OrderBy(book => Fmt.Text(book["title"]))
+            .ToList();
+
+    private double TotalFee => SelectedBooks.Sum(book => ComputeService.RentalFee(Fmt.Int(book["pages"])));
+
+    private string DueDate =>
+        DateOnly.FromDateTime(DateTime.Today).AddDays(Math.Clamp(borrowDays, 1, 90)).ToString("yyyy-MM-dd");
+
+    private void ToggleBook(int bookId, bool isChecked)
+    {
+        if (isChecked) selectedIds.Add(bookId);
+        else selectedIds.Remove(bookId);
+        notice = null;
+    }
+
+    private void RentSelected()
+    {
+        if (SelectedBooks.Count == 0 || !paid) return;
+        try
+        {
+            var fee = TotalFee;
+            var count = Store.Rent(memberId, selectedIds.ToList(), borrowDays);
+            notice = $"Rented {count} book(s) · {Fmt.Money(fee)} paid by {paymentMethod.ToLowerInvariant()}.";
+            noticeIsError = false;
+            selectedIds.Clear();
+            paid = false;
+            Load();
+        }
+        catch (Exception exception)
+        {
+            notice = exception.Message;
+            noticeIsError = true;
+        }
+    }
+
+    private void OpenReturn(Dictionary<string, object?> loan)
+    {
+        returnTarget = loan;
+        returnFinePaid = Fmt.Double(loan["fine"]) <= 0;
+    }
+
+    private void ConfirmReturn()
+    {
+        if (returnTarget is null) return;
+        var title = Fmt.Text(returnTarget["title"]);
+        Store.ReturnLoan(Fmt.Int(returnTarget["loan_id"]), returnFinePaid || Fmt.Double(returnTarget["fine"]) <= 0);
+        notice = $"Returned \"{title}\".";
+        noticeIsError = false;
+        returnTarget = null;
+        Load();
+    }
+
+    private void MarkPaid(int loanId)
+    {
+        Store.MarkFinePaid(loanId);
+        Load();
+    }
+
+    private void MarkPaidFor(Dictionary<string, object?> loan) => MarkPaid(Fmt.Int(loan["loan_id"]));
+
+    private string Initials =>
+        string.Join("", Fmt.Text(profile?["name"]).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(part => part[0])).ToUpperInvariant();
+
+    private string BandColor => reputationScore.Band switch
+    {
+        "excellent" => "#22c55e",
+        "good" => "#eab308",
+        "watch" => "#f97316",
+        _ => "#ef4444",
+    };
+
+    private string LateReturnsText => $"{Fmt.Int(profile?["late_returns"])} of {Fmt.Int(profile?["returned_loans"])}";
+    private string AvgDaysLateText => Fmt.Double(profile?["avg_days_late"]).ToString("0.0");
+    private string DaysOverdueText => returnTarget is null ? "" : Fmt.Int(returnTarget["days_overdue"]) > 0 ? $"{Fmt.Int(returnTarget["days_overdue"])} days" : "none";
+    private string FineText => returnTarget is null ? "" : Fmt.Double(returnTarget["fine"]) > 0
+        ? $"{Fmt.Money(Fmt.Double(returnTarget["fine"]))} outstanding ({AnalyticsService.FinePerDay:0.00}/day)"
+        : "No fine for this return";
+}

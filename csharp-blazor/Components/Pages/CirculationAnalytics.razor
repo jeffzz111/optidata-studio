@@ -1,0 +1,399 @@
+@page "/analytics"
+@using System.Globalization
+@using csharp_blazor.Services
+@inject AnalyticsService Analytics
+@inject IJSRuntime JS
+
+<PageTitle>Circulation Analytics</PageTitle>
+
+<div class="page">
+    <div>
+        <h1 class="page-title">Circulation Analytics</h1>
+        <p class="page-sub">SQL analytics plus machine-learning insights over the server-side DuckDB database.</p>
+    </div>
+
+    <div class="grid cols-kpi">
+        @foreach (var kpi in kpis)
+        {
+            <div class="kpi @(kpi.Danger ? "kpi-danger" : "")">
+                <div class="kpi-value">@kpi.Value</div>
+                <div class="kpi-label">@kpi.Label</div>
+            </div>
+        }
+    </div>
+
+    <div class="grid cols-2">
+        <ChartCard Title="Monthly circulation" Subtitle="Loans per month with a 3-month moving average" ElementId="chart-monthly" />
+        <ChartCard Title="Overdue aging" Subtitle="Open overdue loans by age bucket" ElementId="chart-aging" />
+    </div>
+
+    <ChartCard Title="Demand Pareto" Subtitle="Loan demand per title with the cumulative share" ElementId="chart-pareto" Height="280" />
+
+    <div class="grid cols-2">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Genre performance</div>
+                    <div class="panel-sub">Loans, lateness and turnover per genre</div>
+                </div>
+            </div>
+            <DataTable Columns="GenreColumns" Rows="genre" />
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Member segmentation (RFM)</div>
+                    <div class="panel-sub">Recency / frequency scoring with window functions</div>
+                </div>
+            </div>
+            <DataTable Columns="SegmentColumns" Rows="segments" />
+        </section>
+    </div>
+
+    <div class="grid cols-2">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Inventory turnover</div>
+                    <div class="panel-sub">Copy utilisation per title</div>
+                </div>
+            </div>
+            <DataTable Columns="TurnoverColumns" Rows="turnover" />
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Borrower clusters</div>
+                    <div class="panel-sub">k-means over frequency, recency, lateness and fines</div>
+                </div>
+                <div class="row">
+                    @foreach (var size in kmeans.ClusterSizes)
+                    {
+                        <span class="badge">@size</span>
+                    }
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>cluster</th>
+                            <th>member</th>
+                            <th>loans</th>
+                            <th>recency</th>
+                            <th>late ratio</th>
+                            <th>fines</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var point in kmeans.Points)
+                        {
+                            <tr>
+                                <td>@kmeans.ClusterLabels[point.Cluster]</td>
+                                <td>@point.Name</td>
+                                <td>@point.Frequency</td>
+                                <td>@point.RecencyDays</td>
+                                <td>@point.LateRatio.ToString("0.00")</td>
+                                <td>@Fmt.Money(point.FineDue)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div>
+        <h2 class="page-title" style="font-size: 18px">Machine learning insights</h2>
+        <p class="page-sub">k-means clustering, least-squares forecasting and z-score anomaly detection, implemented in C#.</p>
+    </div>
+
+    <div class="grid cols-2">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Loan forecast</div>
+                    <div class="panel-sub">Linear regression · R² = @regression.RSquared.ToString("0.000") · slope @regression.Slope.ToString("+0.0;-0.0") loans/month</div>
+                </div>
+            </div>
+            <div id="chart-forecast" class="chart" style="height: 220px"></div>
+            <div class="row mt-2">
+                @for (var i = 0; i < regression.Forecasts.Count; i++)
+                {
+                    <div class="kpi flex-1">
+                        <div class="kpi-value">@regression.Forecasts[i].ToString("0.0")</div>
+                        <div class="kpi-label">@forecastMonths[i]</div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Anomalies</div>
+                    <div class="panel-sub">Months more than 1.5σ from the mean loan volume</div>
+                </div>
+            </div>
+            @if (anomalies.Count == 0)
+            {
+                <p class="muted">No anomalies detected.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>month</th><th>loans</th><th>z-score</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var anomaly in anomalies)
+                            {
+                                <tr>
+                                    <td>@anomaly.Label</td>
+                                    <td>@anomaly.Value</td>
+                                    <td>@anomaly.ZScore.ToString("0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] GenreColumns = ["genre", "loans", "copies", "turnover", "late_pct", "avg_days_late", "active"];
+    private static readonly string[] SegmentColumns = ["name", "recency_days", "frequency", "open_loans", "rfm_score", "segment"];
+    private static readonly string[] TurnoverColumns = ["title", "genre", "copies_total", "active", "utilisation"];
+
+    private List<(string Label, string Value, bool Danger)> kpis = [];
+    private List<Dictionary<string, object?>> monthly = [];
+    private List<Dictionary<string, object?>> aging = [];
+    private List<Dictionary<string, object?>> pareto = [];
+    private List<Dictionary<string, object?>> genre = [];
+    private List<Dictionary<string, object?>> segments = [];
+    private List<Dictionary<string, object?>> turnover = [];
+
+    private KMeansResult kmeans = new([], [], []);
+    private RegressionResult regression = new(0, 0, 0, []);
+    private List<AnomalyPoint> anomalies = [];
+    private List<string> forecastMonths = [];
+    private List<string> monthLabels = [];
+    private List<double> loanValues = [];
+
+    protected override void OnInitialized()
+    {
+        var summary = Analytics.Summary();
+        kpis =
+        [
+            ("Total loans", Fmt.Text(summary["total_loans"]), false),
+            ("Open loans", Fmt.Text(summary["open_loans"]), false),
+            ("Late returns", Fmt.Text(summary["late_returns"]), false),
+            ("Overdue now", Fmt.Text(summary["overdue_now"]), true),
+            ("Avg. loan days", Fmt.Text(summary["avg_loan_days"]), false),
+            ("Fines outstanding", Fmt.Money(Fmt.Double(summary["outstanding_fines"])), true),
+        ];
+
+        monthly = Analytics.MonthlyCirculation();
+        aging = Analytics.OverdueAging();
+        pareto = Analytics.DemandPareto();
+        genre = Analytics.GenrePerformance();
+        segments = Analytics.MemberSegmentation();
+        turnover = Analytics.InventoryTurnover();
+
+        kmeans = MlService.ClusterBorrowers(Analytics.MemberFeatures());
+        var series = Analytics.MonthlyLoanSeries();
+        monthLabels = series.Select(point => point.Month).ToList();
+        loanValues = series.Select(point => point.Loans).ToList();
+        regression = MlService.LinearRegression(loanValues);
+        forecastMonths = Enumerable.Range(1, 3)
+            .Select(offset => DateTime.ParseExact(monthLabels[^1] + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture)
+                .AddMonths(offset).ToString("yyyy-MM"))
+            .ToList();
+        anomalies = MlService
+            .DetectAnomalies(monthLabels.Zip(loanValues).Select(pair => (pair.First, pair.Second)).ToList())
+            .ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await JS.InvokeVoidAsync("charts.render", "chart-monthly", MonthlyOption());
+        await JS.InvokeVoidAsync("charts.render", "chart-aging", AgingOption());
+        await JS.InvokeVoidAsync("charts.render", "chart-pareto", ParetoOption());
+        await JS.InvokeVoidAsync("charts.render", "chart-forecast", ForecastOption());
+    }
+
+    private Dictionary<string, object> MonthlyOption() => new()
+    {
+        ["grid"] = new { left = 8, right = 12, top = 34, bottom = 8, containLabel = true },
+        ["tooltip"] = new { trigger = "axis" },
+        ["legend"] = new { top = 0, right = 0, textStyle = new { color = "#a3a3a3", fontSize = 10 } },
+        ["xAxis"] = new
+        {
+            type = "category",
+            data = monthly.Select(row => Fmt.Text(row["month"])).ToArray(),
+            axisLabel = new { color = "#a3a3a3", fontSize = 10 },
+            axisTick = new { show = false },
+        },
+        ["yAxis"] = new
+        {
+            type = "value",
+            axisLabel = new { color = "#a3a3a3" },
+            splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+        },
+        ["series"] = new object[]
+        {
+            new
+            {
+                name = "Loans",
+                type = "bar",
+                itemStyle = new { color = "#e5e5e5" },
+                data = monthly.Select(row => Fmt.Int(row["loans"])).ToArray(),
+            },
+            new
+            {
+                name = "3-month avg",
+                type = "line",
+                smooth = true,
+                symbol = "none",
+                lineStyle = new { color = "#f59e0b", width = 2 },
+                data = monthly.Select(row => Fmt.Double(row["moving_avg_3m"])).ToArray(),
+            },
+        },
+    };
+
+    private Dictionary<string, object> AgingOption() => new()
+    {
+        ["grid"] = new { left = 8, right = 12, top = 16, bottom = 8, containLabel = true },
+        ["tooltip"] = new { trigger = "axis" },
+        ["xAxis"] = new
+        {
+            type = "category",
+            data = aging.Select(row => Fmt.Text(row["bucket"])).ToArray(),
+            axisLabel = new { color = "#a3a3a3", fontSize = 10 },
+        },
+        ["yAxis"] = new
+        {
+            type = "value",
+            axisLabel = new { color = "#a3a3a3" },
+            splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+        },
+        ["series"] = new object[]
+        {
+            new
+            {
+                type = "bar",
+                barMaxWidth = 40,
+                itemStyle = new { color = "#ef4444", borderRadius = new[] { 3, 3, 0, 0 } },
+                data = aging.Select(row => Fmt.Int(row["loans"])).ToArray(),
+            },
+        },
+    };
+
+    private Dictionary<string, object> ParetoOption() => new()
+    {
+        ["grid"] = new { left = 8, right = 16, top = 34, bottom = 8, containLabel = true },
+        ["tooltip"] = new { trigger = "axis" },
+        ["legend"] = new { top = 0, right = 0, textStyle = new { color = "#a3a3a3", fontSize = 10 } },
+        ["xAxis"] = new
+        {
+            type = "category",
+            data = pareto.Select(row => Fmt.Text(row["title"])).ToArray(),
+            axisLabel = new { show = false },
+            axisTick = new { show = false },
+        },
+        ["yAxis"] = new object[]
+        {
+            new
+            {
+                type = "value",
+                axisLabel = new { color = "#a3a3a3" },
+                splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+            },
+            new
+            {
+                type = "value",
+                max = 100,
+                axisLabel = new { color = "#a3a3a3", formatter = "{value}%" },
+                splitLine = new { show = false },
+            },
+        },
+        ["series"] = new object[]
+        {
+            new
+            {
+                name = "Loans",
+                type = "bar",
+                itemStyle = new { color = "#737373" },
+                data = pareto.Select(row => Fmt.Int(row["loans"])).ToArray(),
+            },
+            new
+            {
+                name = "Cumulative %",
+                type = "line",
+                yAxisIndex = 1,
+                smooth = true,
+                symbol = "none",
+                lineStyle = new { color = "#fafafa", width = 2 },
+                data = pareto.Select(row => Fmt.Double(row["cumulative_pct"])).ToArray(),
+            },
+        },
+    };
+
+    private Dictionary<string, object> ForecastOption()
+    {
+        var labels = monthLabels.Concat(forecastMonths).ToList();
+        var trend = Enumerable.Range(0, labels.Count)
+            .Select(index => Math.Round(regression.Intercept + regression.Slope * index, 1))
+            .ToArray();
+        var actual = loanValues.Select(value => (double?)value)
+            .Concat(Enumerable.Repeat<double?>(null, forecastMonths.Count))
+            .ToArray();
+
+        return new Dictionary<string, object>
+        {
+            ["grid"] = new { left = 8, right = 12, top = 34, bottom = 8, containLabel = true },
+            ["tooltip"] = new { trigger = "axis" },
+            ["legend"] = new { top = 0, right = 0, textStyle = new { color = "#a3a3a3", fontSize = 10 } },
+            ["xAxis"] = new
+            {
+                type = "category",
+                data = labels.ToArray(),
+                axisLabel = new { color = "#a3a3a3", fontSize = 10 },
+                axisTick = new { show = false },
+            },
+            ["yAxis"] = new
+            {
+                type = "value",
+                axisLabel = new { color = "#a3a3a3" },
+                splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+            },
+            ["series"] = new object[]
+            {
+                new
+                {
+                    name = "Loans",
+                    type = "line",
+                    data = actual,
+                    symbol = "circle",
+                    symbolSize = 6,
+                    lineStyle = new { color = "#a3a3a3", width = 1 },
+                    itemStyle = new { color = "#fafafa" },
+                },
+                new
+                {
+                    name = "Trend + forecast",
+                    type = "line",
+                    data = trend,
+                    smooth = true,
+                    symbol = "none",
+                    lineStyle = new { color = "#f59e0b", width = 2 },
+                    areaStyle = new { color = "rgba(245, 158, 11, 0.08)" },
+                },
+            },
+        };
+    }
+}

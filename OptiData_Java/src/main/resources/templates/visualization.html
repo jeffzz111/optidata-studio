@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments :: layout('visualization', ~{::section})}">
+<body>
+<section class="page">
+    <div class="row between">
+        <div>
+            <h1 class="page-title">Visualization of Status</h1>
+            <p class="page-sub">Live charts computed from the book-library database with DuckDB.</p>
+        </div>
+        <form method="get" action="/visualization" class="row">
+            <span class="muted fs-12">Chart engine</span>
+            <select name="engine" class="select" style="width: 190px" onchange="this.form.submit()">
+                <option value="echarts" th:selected="${engine == 'echarts'}">ECharts (JS)</option>
+                <option value="jfree" th:selected="${engine == 'jfree'}">JFreeChart (Java)</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="grid cols-kpi">
+        <div class="kpi"><div class="kpi-value" th:text="${dashboard['totals']['books']}"></div><div class="kpi-label">Titles</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${dashboard['totals']['members']}"></div><div class="kpi-label">Members</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${dashboard['totals']['loans']}"></div><div class="kpi-label">Loans</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${dashboard['totals']['active_loans']}"></div><div class="kpi-label">Active loans</div></div>
+    </div>
+
+    <div class="grid cols-2">
+        <div class="panel">
+            <div class="panel-head">
+                <div><div class="panel-title">Books by category</div><div class="panel-sub">Histogram of titles per genre</div></div>
+                <span class="badge" th:text="${engine == 'echarts' ? 'ECharts' : 'JFreeChart'}"></span>
+            </div>
+            <div th:if="${engine == 'echarts'}" id="chart-genre-books" class="chart"></div>
+            <img th:if="${engine != 'echarts'}" src="/charts/genre-books.png" alt="Books by category" style="width:100%"/>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div><div class="panel-title">Rental frequency</div><div class="panel-sub">Share of loans per genre</div></div>
+                <span class="badge" th:text="${engine == 'echarts' ? 'ECharts' : 'JFreeChart'}"></span>
+            </div>
+            <div th:if="${engine == 'echarts'}" id="chart-genre-loans" class="chart"></div>
+            <img th:if="${engine != 'echarts'}" src="/charts/genre-loans.png" alt="Rental frequency" style="width:100%"/>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div><div class="panel-title">Stock level by week</div><div class="panel-sub">Available copies vs. copies on loan · last 27 weeks</div></div>
+                <span class="badge" th:text="${engine == 'echarts' ? 'ECharts' : 'JFreeChart'}"></span>
+            </div>
+            <div th:if="${engine == 'echarts'}" id="chart-weekly-stock" class="chart"></div>
+            <img th:if="${engine != 'echarts'}" src="/charts/weekly-stock.png" alt="Stock level by week" style="width:100%"/>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div><div class="panel-title">Most read books</div><div class="panel-sub">Pages vs. loans · bubble size = number of loans</div></div>
+                <span class="badge" th:text="${engine == 'echarts' ? 'ECharts' : 'JFreeChart'}"></span>
+            </div>
+            <div th:if="${engine == 'echarts'}" id="chart-most-read" class="chart"></div>
+            <img th:if="${engine != 'echarts'}" src="/charts/most-read.png" alt="Most read books" style="width:100%"/>
+        </div>
+    </div>
+
+<script th:inline="javascript" th:if="${engine == 'echarts'}">
+    const genreBooks = /*[[${dashboard['genreBooks']}]]*/ [];
+    const genreLoans = /*[[${dashboard['genreLoans']}]]*/ [];
+    const weeklyStock = /*[[${dashboard['weeklyStock']}]]*/ [];
+    const mostRead = /*[[${dashboard['mostRead']}]]*/ [];
+    const palette = ['#f59e0b', '#3b82f6', '#22c55e', '#ef4444', '#a855f7', '#06b6d4',
+                     '#eab308', '#ec4899', '#14b8a6', '#f97316', '#8b5cf6'];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        charts.render('chart-genre-books', {
+            grid: { left: 8, right: 8, top: 16, bottom: 64, containLabel: true },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: genreBooks.map(r => r.genre), axisTick: { show: false },
+                     axisLabel: { rotate: 30, color: '#a3a3a3', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#a3a3a3' }, splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            series: [{ type: 'bar', barMaxWidth: 28,
+                       itemStyle: { color: (p) => palette[p.dataIndex % palette.length], borderRadius: [3, 3, 0, 0] },
+                       label: { show: true, position: 'top', fontSize: 9, color: '#a3a3a3' },
+                       data: genreBooks.map(r => r.books) }]
+        });
+
+        charts.render('chart-genre-loans', {
+            color: palette,
+            tooltip: { trigger: 'item' },
+            legend: { type: 'scroll', bottom: 0, textStyle: { color: '#a3a3a3', fontSize: 10 } },
+            series: [{ type: 'pie', radius: ['42%', '66%'], center: ['50%', '44%'],
+                       itemStyle: { borderColor: '#0a0a0a', borderWidth: 2 }, label: { show: false },
+                       data: genreLoans.map(r => ({ name: r.genre, value: r.loans })) }]
+        });
+
+        charts.render('chart-weekly-stock', {
+            grid: { left: 8, right: 12, top: 34, bottom: 8, containLabel: true },
+            tooltip: { trigger: 'axis' },
+            legend: { top: 0, right: 0, textStyle: { color: '#a3a3a3', fontSize: 10 } },
+            xAxis: { type: 'category', boundaryGap: false, data: weeklyStock.map(r => r.week),
+                     axisLabel: { color: '#a3a3a3', fontSize: 10 }, axisTick: { show: false } },
+            yAxis: { type: 'value', axisLabel: { color: '#a3a3a3' }, splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            series: [
+                { name: 'Available', type: 'line', smooth: true, symbol: 'circle', symbolSize: 3,
+                  data: weeklyStock.map(r => r.available),
+                  lineStyle: { color: '#22c55e', width: 2 },
+                  areaStyle: { color: 'rgba(34, 197, 94, 0.12)' },
+                  label: { show: true, position: 'top', fontSize: 9, color: '#a3a3a3' },
+                  labelLayout: { hideOverlap: true } },
+                { name: 'On loan', type: 'line', smooth: true, symbol: 'none',
+                  data: weeklyStock.map(r => r.on_loan),
+                  lineStyle: { color: '#f59e0b', width: 2 } }
+            ]
+        });
+
+        charts.render('chart-most-read', {
+            grid: { left: 8, right: 20, top: 24, bottom: 8, containLabel: true },
+            tooltip: { trigger: 'item' },
+            xAxis: { type: 'value', name: 'pages', axisLabel: { color: '#a3a3a3' },
+                     splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            yAxis: { type: 'value', name: 'loans', axisLabel: { color: '#a3a3a3' },
+                     splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            series: [{ type: 'scatter', data: mostRead.map((r, i) => ({
+                        name: r.title, value: [r.pages, r.times_borrowed],
+                        symbolSize: Math.max(12, Math.sqrt(r.times_borrowed) * 9),
+                        itemStyle: { color: i === 0 ? '#f59e0b' : palette[i % palette.length], opacity: 0.85 } })) }]
+        });
+    });
+</script>
+</section>
+</body>
+</html>

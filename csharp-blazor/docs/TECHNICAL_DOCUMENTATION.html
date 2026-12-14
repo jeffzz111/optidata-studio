@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OptiData Studio - Technical Documentation</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111113;
+    --muted: #5b5b66;
+    --line: #e3e3e8;
+    --bg: #f5f5f7;
+    --paper: #ffffff;
+    --code-bg: #111113;
+    --accent: #111113;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 48px 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(17, 17, 19, 0.06);
+    overflow: hidden;
+  }
+  .cover {
+    padding: 48px 56px 36px;
+    background: var(--accent);
+    color: #fafafa;
+  }
+  .cover .kicker {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .cover h1 {
+    margin: 10px 0 6px;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .cover .subtitle { margin: 0; color: #d4d4d8; font-size: 16px; }
+  .cover .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 22px;
+    font-size: 12px;
+    color: #a1a1aa;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .content { padding: 40px 56px 56px; }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 1.6em 0 0.55em;
+  }
+  h1 { font-size: 28px; margin-top: 0; }
+  h2 { font-size: 21px; padding-top: 0.55em; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; }
+  h4 { font-size: 15px; }
+  p { margin: 0.65em 0; }
+  a { color: var(--ink); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+  ul, ol { margin: 0.6em 0; padding-left: 1.5em; }
+  li { margin: 0.28em 0; }
+  strong { font-weight: 600; }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    background: #f0f0f3;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: #e4e4e7;
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: 12.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0 1.4em;
+    font-size: 13.5px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--ink);
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  blockquote {
+    margin: 1em 0;
+    padding: 10px 16px;
+    border-left: 3px solid var(--ink);
+    background: #f7f7f9;
+    color: var(--muted);
+  }
+  blockquote p { margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12px; }
+    .page { border: none; box-shadow: none; border-radius: 0; }
+    .cover { padding: 32px 40px 24px; }
+    .content { padding: 24px 40px 40px; }
+    h2 { break-after: avoid; }
+    table, pre, blockquote { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="cover">
+      <div class="kicker">Technical Documentation</div>
+      <h1>OptiData Studio</h1>
+      <p class="subtitle">Book-library B/S demo - C# / Blazor edition</p>
+      <div class="meta"><span>Version 0.1.0</span><span>December 2026</span><span>.NET 10 / Blazor Server / DuckDB / C# / ScottPlot</span></div>
+    </header>
+    <main class="content">
+<h1>OptiData Studio - C# / Blazor Edition</h1>
+<h2>Technical Documentation</h2>
+<p><strong>Project:</strong> Book-library B/S demo application (C# + Blazor stack) <strong>Version:</strong> 0.1.0 <strong>Date:</strong> December 2026 <strong>Stack:</strong> .NET 10 · Blazor Server · DuckDB.NET · ECharts · C#</p>
+<hr />
+<h2>1. Executive summary</h2>
+<p>This edition implements the OptiData Studio book-library demo as a <strong>Blazor Server</strong> web application on <strong>.NET 10</strong>. It is a true browser/server (B/S) app: the browser renders the UI over a SignalR circuit, the ASP.NET Core process owns the database and executes all queries and computation, and a DuckDB database file runs in the background of the server.</p>
+<p>Layers:</p>
+<ul>
+<li><strong>Blazor Server</strong> - Razor components rendered on the server, interactivity over a persistent SignalR connection.</li>
+<li><strong>DuckDB</strong> - the relational engine behind the server, chosen for analytical workloads and large data sets.</li>
+<li><strong>C# services</strong> - data access, analytics, machine learning, scheduling and scoring.</li>
+<li><strong>ECharts</strong> - browser charting through JavaScript interop.</li>
+</ul>
+<hr />
+<h2>2. Product overview</h2>
+<table><thead><tr><th>Module</th><th>Route</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>SQL Studio</td><td>/</td><td>Ad-hoc SQL with example queries, schema browser, timing</td></tr>
+<tr><td>VisualizationOfStatus</td><td>/visualization</td><td>Four dashboard charts</td></tr>
+<tr><td>Circulation Analytics</td><td>/analytics</td><td>Six SQL analyses plus three ML insights</td></tr>
+<tr><td>Borrow-Return</td><td>/borrow-return</td><td>Borrower profile, book tree, checkout, returns, fines, reputation</td></tr>
+<tr><td>Digitization Planner</td><td>/planner</td><td>Queue + scanner capacity, Gantt chart, utilization</td></tr>
+</tbody></table>
+<hr />
+<h2>3. Architecture</h2>
+<h3>3.1 B/S pattern with server-side compute</h3>
+<pre><code class="language-sql">
+┌──────────────────────────── Browser ────────────────────────────┐
+│  Blazor client (Razor components over a SignalR circuit)        │
+│  ECharts charts via JS interop                                   │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │ WebSocket / HTTP
+┌──────────────────────────────┴──────────────────────────────────┐
+│  ASP.NET Core process (.NET 10)                                  │
+│    ├── Razor component tree / circuit state                      │
+│    ├── LibraryStore      →  DuckDB engine ── data/library.duckdb │
+│    ├── AnalyticsService  →  SQL analytics                        │
+│    ├── ComputeService    →  scheduler, risk, fees                │
+│    └── MlService         →  k-means, regression, anomalies       │
+└──────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The browser never talks to the database directly. Blazor keeps per-user component state on the server, and event handlers (button clicks, bindings) round-trip over the circuit.</p>
+<h3>3.2 Why Blazor Server</h3>
+<ul>
+<li>The database and compute stay on the server, matching the B/S requirement.</li>
+<li>One language (C#) across UI, services and data access.</li>
+<li>No separate API layer is required for the demo; the circuit is the transport.</li>
+<li>The same services could later be exposed as a minimal API for other clients.</li>
+</ul>
+<h3>3.3 Why DuckDB</h3>
+<ul>
+<li>Embedded, zero-administration, analytical and vectorised.</li>
+<li>Columnar storage suits reporting queries over large tables.</li>
+<li>Reads and writes Parquet for bulk data exchange.</li>
+<li>Single-writer design is acceptable for a demo server; PostgreSQL is the swap-in for multi-writer workloads.</li>
+</ul>
+<hr />
+<h2>4. Technology stack</h2>
+<table><thead><tr><th>Area</th><th>Choice</th><th>Version</th></tr></thead><tbody>
+<tr><td>Runtime</td><td>.NET</td><td>10.0</td></tr>
+<tr><td>Web framework</td><td>ASP.NET Core Blazor Server</td><td>10.0</td></tr>
+<tr><td>Database client</td><td>DuckDB.NET.Data.Full</td><td>2.0.1</td></tr>
+<tr><td>Charts</td><td>ECharts (JS interop) + ScottPlot (C#, MIT)</td><td>bundled / 5.x</td></tr>
+<tr><td>UI theme</td><td>Custom CSS (OpenCode black)</td><td>-</td></tr>
+<tr><td>Fonts</td><td>IBM Plex Sans, JetBrains Mono</td><td>bundled</td></tr>
+</tbody></table>
+<hr />
+<h2>5. Data layer</h2>
+<h3>5.1 Schema</h3>
+<pre><code class="language-sql">
+books   book_id PK · title · author · genre · published · pages · copies_total · publisher · isbn
+members member_id PK · name · email · joined DATE · status
+loans   loan_id PK · book_id FK · member_id FK · loan_date DATE · due_date DATE
+        return_date DATE (NULL = on loan) · fine_paid BOOLEAN
+</code></pre>
+<p>Indexes cover <code>loans(book_id)</code>, <code>loans(member_id)</code> and <code>loans(return_date)</code> - the access paths of availability, borrower history and overdue queries.</p>
+<h3>5.2 Seeding</h3>
+<p><code>LibraryStore</code> seeds the database on first start (inside the C# process, no external data files):</p>
+<ol>
+<li>30 books and 16 members from strongly typed seed tuples.</li>
+<li>150 historical loans generated with modular arithmetic relative to <code>current_date</code>, plus one active loan per book.</li>
+<li>The demo borrower (member 1) is made chronically late.</li>
+</ol>
+<p>The database file lives at <code>data/library.duckdb</code> and persists between runs; delete it to reset.</p>
+<h3>5.3 Access and concurrency</h3>
+<ul>
+<li>Registered as a singleton; a private lock serialises access because a DuckDB connection is not thread-safe and Blazor circuits are concurrent.</li>
+<li>Results stream through <code>DbDataReader</code>; rows are materialised into dictionaries for the components.</li>
+<li>Mutations (<code>Rent</code>, <code>ReturnLoan</code>, <code>MarkFinePaid</code>) run as single SQL statements.</li>
+</ul>
+<h3>5.4 Large data set capabilities</h3>
+<ul>
+<li>DuckDB executes vectorised, columnar plans - the same SQL scales to millions of rows.</li>
+<li><code>read_csv_auto</code> / <code>read_parquet</code> can bulk-load large files without loading them into .NET memory.</li>
+<li><code>COPY ... TO ... (FORMAT parquet)</code> exports results for downstream tools (verified: 1M rows exported and read back).</li>
+<li>Streaming readers keep memory bounded; result tables can be paginated with <code>LIMIT/OFFSET</code>.</li>
+<li>For heavier concurrency, the <code>LibraryStore</code> class is the seam to a PostgreSQL implementation, and analytics can move to a read-only DuckDB replica or Parquet files.</li>
+</ul>
+<hr />
+<h2>6. Services</h2>
+<h3>6.1 ComputeService (scheduling, risk, fees)</h3>
+<p>Greedy list scheduling:</p>
+<ol>
+<li>Order jobs by the selected rule (priority, longest or shortest first).</li>
+<li>Assign each job to the scanner that frees up first.</li>
+<li>Duration = <code>ceil(pages / pagesPerDay)</code> days; update availability.</li>
+<li>Makespan = last end day; utilization = busy days / makespan.</li>
+</ol>
+<p>Risk score (0-100, higher = worse):</p>
+<pre><code class="language-sql">
+min(100, min(overdue × 22, 40) + lateRatio × 45 + min(avgDaysLate × 1.5, 15) + (fines &gt; 0 ? 10 : 0))
+</code></pre>
+<p>Bands: below 25 excellent (green), below 50 good (yellow), up to 70 watch (orange), above 70 high risk (red).</p>
+<p>Rental fee: <code>max(1, ceil(pages / 100)) × $0.50</code>.</p>
+<h3>6.2 AnalyticsService (SQL analytics)</h3>
+<p>Runs over DuckDB with CTEs, window functions and conditional aggregates:</p>
+<table><thead><tr><th>Analysis</th><th>Technique</th></tr></thead><tbody>
+<tr><td>Summary KPIs</td><td>Scalar subqueries and aggregates</td></tr>
+<tr><td>Monthly circulation</td><td><code>date_trunc</code> plus a 3-row moving <code>avg</code> window</td></tr>
+<tr><td>Genre performance</td><td><code>FILTER</code> aggregates, turnover and late ratio</td></tr>
+<tr><td>Member segmentation</td><td>RFM with <code>ntile(3)</code> window functions</td></tr>
+<tr><td>Demand Pareto</td><td><code>row_number</code> plus cumulative <code>sum</code> window</td></tr>
+<tr><td>Overdue aging</td><td><code>CASE</code> bucketing over <code>current_date - due_date</code></td></tr>
+<tr><td>Inventory turnover</td><td><code>LEFT JOIN</code> copy utilisation</td></tr>
+</tbody></table>
+<h3>6.3 ChartService (ScottPlot rendering)</h3>
+<p>Server-side SVG chart rendering with ScottPlot (MIT): genre histogram, rental pie, weekly stock lines, most-read bubble scatter and the Gantt. Each method returns an SVG string made responsive by injecting a <code>viewBox</code> and replacing the fixed width/height with <code>width:100%;height:auto</code>. No JavaScript interop is involved.</p>
+<h3>6.4 MlService (machine learning)</h3>
+<p>All implemented in C# without external ML dependencies:</p>
+<ul>
+<li><strong>k-means clustering</strong> of borrowers over frequency, recency, late ratio and fines. Features are min-max normalised; centroids are seeded deterministically (each next centroid is the farthest point from the previous ones), then Lloyd iterations run until assignments stabilise. Clusters are labelled by centroid activity (Champions / Regulars / At risk).</li>
+<li><strong>Ordinary least squares regression</strong> on monthly loan volume: slope, intercept, R² and a three-month forecast.</li>
+<li><strong>z-score anomaly detection</strong>: months more than 1.5 standard deviations from the mean loan volume.</li>
+</ul>
+<p>The records (<code>KMeansResult</code>, <code>RegressionResult</code>, <code>AnomalyPoint</code>) are the interface: ML.NET or a Python model service could replace the implementation behind them.</p>
+<hr />
+<h2>7. Application modules and processes</h2>
+<h3>7.1 SQL Studio (<code>SqlStudio.razor</code>)</h3>
+<p><strong>Process:</strong> edit SQL → Run → server executes on DuckDB → result table and timing render. <strong>Technical:</strong> <code>RunSql</code> returns positional columns and rows, preserving duplicate column names; errors render in place.</p>
+<h3>7.2 VisualizationOfStatus (<code>Visualization.razor</code>)</h3>
+<p><strong>Process:</strong> page load → aggregate queries → chart options built in C# → rendered after the first render. <strong>Technical:</strong> a chart-engine selector switches between:</p>
+<ul>
+<li><strong>ECharts</strong> (default): <code>charts.render(id, option)</code> initialises or reuses an ECharts instance and applies the option with <code>setOption(option, true)</code>.</li>
+<li><strong>ScottPlot</strong> (pure C#): <code>ChartService</code> renders the same data to SVG on the server; the component embeds it with <code>MarkupString</code>. The SVG keeps its <code>viewBox</code>, so it scales responsively without JS.</li>
+</ul>
+<p>Both engines are kept side by side for review.</p>
+<h3>7.3 Circulation Analytics (<code>CirculationAnalytics.razor</code>)</h3>
+<p><strong>Process:</strong> load all analyses and ML results → KPI tiles, three analytical charts, three SQL tables and the ML section (cluster table, forecast chart with R², anomaly table). <strong>Technical:</strong> forecasts extend the month labels by three future months computed with <code>DateTime.AddMonths</code>; the trend series is the regression line evaluated over the extended range.</p>
+<h3>7.4 Borrow-Return (<code>BorrowReturn.razor</code>)</h3>
+<p><strong>Borrowing process</strong></p>
+<ol>
+<li>Pick the borrower → profile and statistics load.</li>
+<li>Query the tree by title, category, publisher, year or ISBN.</li>
+<li>Out-of-stock titles are greyed out, labelled red and cannot be selected.</li>
+<li>Tick titles → checkout list with per-book fees.</li>
+<li>Set borrow length (due date preview), payment method and mark the fee paid.</li>
+<li>Rent → INSERT of loans → all panels reload.</li>
+</ol>
+<p><strong>Returning process</strong></p>
+<ol>
+<li>Active loans show due date, overdue days, borrowed days, fine and paid state.</li>
+<li>Return opens a dialog with the fine and a paid switch.</li>
+<li>Confirm → <code>return_date = current_date</code>, paid flag stored.</li>
+<li>Recent returns can be marked paid afterwards.</li>
+</ol>
+<p><strong>Reputation meter:</strong> vertical green-yellow-orange-red gauge with a marker at the C#-computed risk score.</p>
+<h3>7.5 Digitization Planner (<code>DigitizationPlanner.razor</code>)</h3>
+<p><strong>Process:</strong> three-column layout - settings and add-book on the left, the Gantt in the middle, the queue on the right. Every change recomputes the schedule and re-renders the chart.</p>
+<p><strong>Technical:</strong> the Gantt can render with either engine (selector in the panel header). The ECharts version is a <code>custom</code> series - its renderer function must be JavaScript, so it lives in <code>wwwroot/js/charts.js</code> (<code>charts.renderGantt</code>) while the data comes from C#. The ScottPlot version (<code>ChartService.GanttSvg</code>) draws one thick line per task over lane backgrounds and returns a responsive SVG - no JavaScript at all.</p>
+<hr />
+<h2>8. UI and theme</h2>
+<ul>
+<li>OpenCode-black palette: <code>#0a0a0a</code> background, <code>#0f0f0f</code> panels, <code>#262626</code> borders, off-white text.</li>
+<li>Single-page shell with a left navigation tree (Data, Analytics, Circulation, Operations) and routed content.</li>
+<li>Responsive: below 760 px the sidebar becomes a top bar; the planner grid stacks below 1280 px.</li>
+<li>IBM Plex Sans for text, JetBrains Mono for code and numbers.</li>
+</ul>
+<hr />
+<h2>9. Build and run</h2>
+<pre><code class="language-sql">
+cd csharp-blazor
+dotnet restore
+dotnet run
+</code></pre>
+<p>Open http://localhost:8081</p>
+<pre><code class="language-sql">
+dotnet build     # compile
+dotnet publish   # production output
+</code></pre>
+<hr />
+<h2>10. Verification</h2>
+<ul>
+<li><code>dotnet build</code> - succeeded with 0 errors.</li>
+<li>Browser smoke tests against the running app:</li>
+<li>SQL Studio returned 30 rows with correctly formatted dates.</li>
+<li>Visualization rendered 4 chart canvases.</li>
+<li>Analytics rendered 4 chart canvases, 5 tables, k-means segments, R² = 0.393 and a +0.8 loans/month slope.</li>
+<li>Borrow-Return showed 30 tree rows, 3 red/greyed out-of-stock titles and a 91/100 high-risk reputation.</li>
+<li>Planner rendered the ECharts Gantt canvas, a 9-day makespan with 3 scanners and the three-column layout.</li>
+<li>The ScottPlot option was verified on the same pages: 4 responsive SVGs on the dashboard and the Gantt SVG on the planner, switchable back to ECharts without losing either view.</li>
+</ul>
+<hr />
+<h2>11. Limitations</h2>
+<ul>
+<li>Blazor Server requires a persistent connection; the demo is intended for local use.</li>
+<li>DuckDB is single-writer: only one process can open the database file read-write.</li>
+<li>The scheduler is a heuristic, not an optimal solver.</li>
+<li>The ECharts tooltip/Gantt renderers live in JavaScript because ECharts options may contain functions.</li>
+</ul>
+<hr />
+<h2>12. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>Unable to cast Int128 to IConvertible</code></td><td>DuckDB HUGEINT counts</td><td>Handled by <code>Fmt.Int</code>/<code>Fmt.Double</code></td></tr>
+<tr><td><code>Cannot open file library.duckdb</code></td><td>Another process holds the DB</td><td>Stop the other process</td></tr>
+<tr><td>Port 8081 in use</td><td>Another app</td><td>Change the URL in Properties/launchSettings.json</td></tr>
+<tr><td>Charts blank</td><td>Circuit not connected yet</td><td>Wait for the WebSocket connection</td></tr>
+<tr><td>App won't build</td><td>Running app locks the exe</td><td>Stop the app before <code>dotnet build</code></td></tr>
+</tbody></table>
+<hr />
+<h2>13. Glossary</h2>
+<ul>
+<li><strong>B/S architecture</strong> - browser/server application model.</li>
+<li><strong>Blazor Server</strong> - Razor components executed on the server, UI updated over SignalR.</li>
+<li><strong>Circuit</strong> - the per-user server-side session in Blazor Server.</li>
+<li><strong>DuckDB</strong> - embedded columnar analytical database.</li>
+<li><strong>RFM</strong> - Recency, Frequency, Monetary segmentation.</li>
+<li><strong>k-means</strong> - centroid-based clustering algorithm.</li>
+<li><strong>R²</strong> - coefficient of determination for a regression fit.</li>
+<li><strong>Makespan</strong> - total duration of a schedule from start to last completion.</li>
+</ul>
+    </main>
+  </div>
+</body>
+</html>

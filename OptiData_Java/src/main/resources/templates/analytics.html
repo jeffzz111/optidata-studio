@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments :: layout('analytics', ~{::section})}">
+<body>
+<section class="page">
+    <div>
+        <h1 class="page-title">Circulation Analytics</h1>
+        <p class="page-sub">SQL analytics plus machine-learning insights over the server-side DuckDB database.</p>
+    </div>
+
+    <div class="grid cols-kpi">
+        <div class="kpi"><div class="kpi-value" th:text="${summary['total_loans']}"></div><div class="kpi-label">Total loans</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${summary['open_loans']}"></div><div class="kpi-label">Open loans</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${summary['late_returns']}"></div><div class="kpi-label">Late returns</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${summary['overdue_now']}"></div><div class="kpi-label">Overdue now</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${summary['avg_loan_days']}"></div><div class="kpi-label">Avg. loan days</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="|$${summary['outstanding_fines']}|"></div><div class="kpi-label">Fines outstanding</div></div>
+    </div>
+
+    <div class="grid cols-2">
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Monthly circulation</div>
+                <div class="panel-sub">Loans per month with a 3-month moving average</div></div></div>
+            <div id="chart-monthly" class="chart"></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Overdue aging</div>
+                <div class="panel-sub">Open overdue loans by age bucket</div></div></div>
+            <div id="chart-aging" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Demand Pareto</div>
+            <div class="panel-sub">Loan demand per title with the cumulative share</div></div></div>
+        <div id="chart-pareto" class="chart" style="height: 280px"></div>
+    </div>
+
+    <div class="grid cols-2">
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Genre performance</div>
+                <div class="panel-sub">Loans, lateness and turnover per genre</div></div></div>
+            <div th:replace="~{fragments :: table(${genre})}"></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Member segmentation (RFM)</div>
+                <div class="panel-sub">Recency / frequency scoring with window functions</div></div></div>
+            <div th:replace="~{fragments :: table(${segments})}"></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Inventory turnover</div>
+                <div class="panel-sub">Copy utilisation per title</div></div></div>
+            <div th:replace="~{fragments :: table(${turnover})}"></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Overdue aging</div>
+                <div class="panel-sub">Open overdue loans by age bucket</div></div></div>
+            <div th:replace="~{fragments :: table(${aging})}"></div>
+        </div>
+    </div>
+
+    <div>
+        <h2 class="page-title" style="font-size: 18px">Machine learning insights</h2>
+        <p class="page-sub">k-means clustering, least-squares forecasting and z-score anomaly detection, implemented in Java.</p>
+    </div>
+
+    <div class="grid cols-2">
+        <div class="panel">
+            <div class="panel-head">
+                <div><div class="panel-title">Borrower clusters</div>
+                    <div class="panel-sub">k-means over frequency, recency, lateness and fines</div></div>
+                <div class="row"><span class="badge" th:each="size : ${clusters.clusterSizes()}" th:text="${size}"></span></div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>cluster</th><th>member</th><th>loans</th><th>recency</th><th>late ratio</th><th>fines</th></tr></thead>
+                    <tbody>
+                    <tr th:each="point : ${clusters.points()}">
+                        <td th:text="${clusters.clusterLabels()[point.cluster()]}"></td>
+                        <td th:text="${point.name()}"></td>
+                        <td th:text="${point.frequency()}"></td>
+                        <td th:text="${point.recencyDays()}"></td>
+                        <td th:text="${#numbers.formatDecimal(point.lateRatio(), 1, 2)}"></td>
+                        <td th:text="|$${#numbers.formatDecimal(point.fineDue(), 1, 2)}|"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div><div class="panel-title">Loan forecast</div>
+                    <div class="panel-sub"
+                         th:text="|Linear regression · R² = ${#numbers.formatDecimal(regression.rSquared(), 1, 3)} · slope ${#numbers.formatDecimal(regression.slope(), 1, 2)} loans/month|"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="kpi flex-1" th:each="forecast, stat : ${regression.forecasts()}">
+                    <div class="kpi-value" th:text="${#numbers.formatDecimal(forecast, 1, 1)}"></div>
+                    <div class="kpi-label" th:text="${forecastMonths[stat.index]}"></div>
+                </div>
+            </div>
+            <div id="chart-forecast" class="chart" style="height: 220px"></div>
+            <hr class="divider"/>
+            <div class="panel-title">Anomalies</div>
+            <div class="panel-sub">Months more than 1.5σ from the mean loan volume</div>
+            <p class="muted mt-2" th:if="${anomalies.isEmpty()}">No anomalies detected.</p>
+            <div class="table-wrap" th:if="${!anomalies.isEmpty()}">
+                <table>
+                    <thead><tr><th>month</th><th>loans</th><th>z-score</th></tr></thead>
+                    <tbody>
+                    <tr th:each="anomaly : ${anomalies}">
+                        <td th:text="${anomaly.label()}"></td>
+                        <td th:text="${anomaly.value()}"></td>
+                        <td th:text="${#numbers.formatDecimal(anomaly.zScore(), 1, 2)}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script th:inline="javascript">
+    const monthlyRows = /*[[${monthly}]]*/ [];
+    const agingRows = /*[[${aging}]]*/ [];
+    const paretoRows = /*[[${pareto}]]*/ [];
+    const trendMonths = /*[[${trendMonths}]]*/ [];
+    const loanSeries = /*[[${loanValues}]]*/ [];
+    const trendSeries = /*[[${trend}]]*/ [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        charts.render('chart-monthly', {
+            grid: { left: 8, right: 12, top: 34, bottom: 8, containLabel: true },
+            tooltip: { trigger: 'axis' },
+            legend: { top: 0, right: 0, textStyle: { color: '#a3a3a3', fontSize: 10 } },
+            xAxis: { type: 'category', data: monthlyRows.map((r) => r.month), axisTick: { show: false },
+                     axisLabel: { color: '#a3a3a3', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#a3a3a3' }, splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            series: [
+                { name: 'Loans', type: 'bar', itemStyle: { color: '#e5e5e5' }, data: monthlyRows.map((r) => r.loans) },
+                { name: '3-month avg', type: 'line', smooth: true, symbol: 'none',
+                  lineStyle: { color: '#f59e0b', width: 2 }, data: monthlyRows.map((r) => r.moving_avg_3m) }
+            ]
+        });
+
+        charts.render('chart-aging', {
+            grid: { left: 8, right: 12, top: 16, bottom: 8, containLabel: true },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: agingRows.map((r) => r.bucket),
+                     axisLabel: { color: '#a3a3a3', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#a3a3a3' }, splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            series: [{ type: 'bar', barMaxWidth: 40,
+                       itemStyle: { color: '#ef4444', borderRadius: [3, 3, 0, 0] },
+                       data: agingRows.map((r) => r.loans) }]
+        });
+
+        charts.render('chart-pareto', {
+            grid: { left: 8, right: 16, top: 34, bottom: 8, containLabel: true },
+            tooltip: { trigger: 'axis' },
+            legend: { top: 0, right: 0, textStyle: { color: '#a3a3a3', fontSize: 10 } },
+            xAxis: { type: 'category', data: paretoRows.map((r) => r.title), axisLabel: { show: false }, axisTick: { show: false } },
+            yAxis: [
+                { type: 'value', axisLabel: { color: '#a3a3a3' }, splitLine: { lineStyle: { color: '#1c1c1c' } } },
+                { type: 'value', max: 100, axisLabel: { color: '#a3a3a3', formatter: '{value}%' }, splitLine: { show: false } }
+            ],
+            series: [
+                { name: 'Loans', type: 'bar', itemStyle: { color: '#737373' }, data: paretoRows.map((r) => r.loans) },
+                { name: 'Cumulative %', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'none',
+                  lineStyle: { color: '#fafafa', width: 2 }, data: paretoRows.map((r) => r.cumulative_pct) }
+            ]
+        });
+
+        charts.render('chart-forecast', {
+            grid: { left: 8, right: 12, top: 34, bottom: 8, containLabel: true },
+            tooltip: { trigger: 'axis' },
+            legend: { top: 0, right: 0, textStyle: { color: '#a3a3a3', fontSize: 10 } },
+            xAxis: { type: 'category', data: trendMonths, axisTick: { show: false },
+                     axisLabel: { color: '#a3a3a3', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#a3a3a3' }, splitLine: { lineStyle: { color: '#1c1c1c' } } },
+            series: [
+                { name: 'Loans', type: 'line', data: loanSeries.concat([null, null, null]),
+                  symbol: 'circle', symbolSize: 6, lineStyle: { color: '#a3a3a3', width: 1 },
+                  itemStyle: { color: '#fafafa' } },
+                { name: 'Trend + forecast', type: 'line', data: trendSeries, smooth: true, symbol: 'none',
+                  lineStyle: { color: '#f59e0b', width: 2 }, areaStyle: { color: 'rgba(245, 158, 11, 0.08)' } }
+            ]
+        });
+    });
+</script>
+</section>
+</body>
+</html>

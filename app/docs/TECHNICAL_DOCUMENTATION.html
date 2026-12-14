@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OptiData Studio - Technical Documentation</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111113;
+    --muted: #5b5b66;
+    --line: #e3e3e8;
+    --bg: #f5f5f7;
+    --paper: #ffffff;
+    --code-bg: #111113;
+    --accent: #111113;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 48px 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(17, 17, 19, 0.06);
+    overflow: hidden;
+  }
+  .cover {
+    padding: 48px 56px 36px;
+    background: var(--accent);
+    color: #fafafa;
+  }
+  .cover .kicker {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .cover h1 {
+    margin: 10px 0 6px;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .cover .subtitle { margin: 0; color: #d4d4d8; font-size: 16px; }
+  .cover .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 22px;
+    font-size: 12px;
+    color: #a1a1aa;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .content { padding: 40px 56px 56px; }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 1.6em 0 0.55em;
+  }
+  h1 { font-size: 28px; margin-top: 0; }
+  h2 { font-size: 21px; padding-top: 0.55em; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; }
+  h4 { font-size: 15px; }
+  p { margin: 0.65em 0; }
+  a { color: var(--ink); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+  ul, ol { margin: 0.6em 0; padding-left: 1.5em; }
+  li { margin: 0.28em 0; }
+  strong { font-weight: 600; }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    background: #f0f0f3;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: #e4e4e7;
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: 12.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0 1.4em;
+    font-size: 13.5px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--ink);
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  blockquote {
+    margin: 1em 0;
+    padding: 10px 16px;
+    border-left: 3px solid var(--ink);
+    background: #f7f7f9;
+    color: var(--muted);
+  }
+  blockquote p { margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12px; }
+    .page { border: none; box-shadow: none; border-radius: 0; }
+    .cover { padding: 32px 40px 24px; }
+    .content { padding: 24px 40px 40px; }
+    h2 { break-after: avoid; }
+    table, pre, blockquote { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="cover">
+      <div class="kicker">Technical Documentation</div>
+      <h1>OptiData Studio</h1>
+      <p class="subtitle">Book-library B/S demo application</p>
+      <div class="meta">
+        <span>Version 0.1.0</span>
+        <span>December 2026</span>
+        <span>React 19 / TypeScript / DuckDB-WASM</span>
+      </div>
+    </header>
+    <main class="content">
+<h1>OptiData Studio</h1>
+<h2>Technical Documentation</h2>
+<p><strong>Project:</strong> Book-library B/S demo application <strong>Version:</strong> 0.1.0 <strong>Date:</strong> December 2026 <strong>Stack:</strong> React 19 · TypeScript · Vite · Tailwind CSS · shadcn/ui · DuckDB-WASM · ECharts · CodeMirror</p>
+<hr />
+<h2>1. Executive summary</h2>
+<p>OptiData Studio is a browser-based (B/S architecture) demonstration application built around a book-library domain. It shows how a modern single-page application can perform real SQL analytics, data visualization, transactional circulation workflows and scheduling optimization <strong>entirely on the client</strong> - no application server is required.</p>
+<p>The application runs a full analytical database engine (DuckDB compiled to WebAssembly) inside a browser Web Worker, seeds it with a realistic library dataset, and exposes four functional modules through a resizable sidebar:</p>
+<ul>
+<li><strong>SQL Studio</strong> - a SQL workbench with an editor, schema browser, example queries and result grid.</li>
+<li><strong>VisualizationOfStatus</strong> - an analytics dashboard with four chart types driven by live SQL aggregates.</li>
+<li><strong>Borrow-Return</strong> - a circulation desk for renting and returning books, with borrower profiles, a queryable book tree, rental fees and fine payment status.</li>
+<li><strong>Digitization Planner</strong> - a scheduling optimizer for book digitization with a Gantt chart and scanner utilization.</li>
+</ul>
+<hr />
+<h2>2. Product overview</h2>
+<table><thead><tr><th>Module</th><th>Route</th><th>Purpose</th><th>Key interactions</th></tr></thead><tbody>
+<tr><td>SQL Studio</td><td><code>/</code></td><td>Ad-hoc SQL against the library database</td><td>Edit SQL, load examples, run, inspect result grid with timing</td></tr>
+<tr><td>VisualizationOfStatus</td><td><code>/visualization</code></td><td>Analytics dashboard</td><td>Four live charts: category histogram, rental pie, weekly stock line, most-read bubbles</td></tr>
+<tr><td>Borrow-Return</td><td><code>/borrow-return</code></td><td>Circulation transactions</td><td>Select borrower, filter book tree, select titles, set borrow length, collect payment, rent, return, mark fines paid</td></tr>
+<tr><td>Digitization Planner</td><td><code>/planner</code></td><td>Scheduling optimization</td><td>Configure scanners and speed, manage the job queue, choose a scheduling rule, inspect the Gantt and utilization</td></tr>
+</tbody></table>
+<hr />
+<h2>3. Architecture</h2>
+<h3>3.1 Architectural style</h3>
+<p>The application follows the <strong>B/S (Browser/Server)</strong> pattern in its deployment form - users access it through a browser - while the "server" role is fulfilled by the browser runtime itself:</p>
+<ul>
+<li>The <strong>presentation layer</strong> is a React SPA.</li>
+<li>The <strong>compute layer</strong> is DuckDB-WASM running in a dedicated Web Worker, plus TypeScript logic for the optimizer and UI state.</li>
+<li>The <strong>data layer</strong> is an in-memory DuckDB database seeded on page load.</li>
+</ul>
+<pre><code class="language-sql">
+┌──────────────────────────── Browser ────────────────────────────┐
+│                                                                  │
+│  React SPA (main thread)                                        │
+│    ├── Pages / components (shadcn/ui + Tailwind)                │
+│    ├── ECharts visualizations                                   │
+│    ├── CodeMirror SQL editor                                     │
+│    └── Optimizer logic (TypeScript)                              │
+│              │  postMessage / Arrow results                     │
+│              ▼                                                  │
+│  Web Worker: DuckDB-WASM engine                                 │
+│    └── In-memory database (books, members, loans)                │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>3.2 Why this architecture</h3>
+<ul>
+<li><strong>Zero infrastructure</strong> - the demo runs from a static dev server or any static file host.</li>
+<li><strong>Real SQL</strong> - DuckDB-WASM is the actual analytical engine, not a mock, so queries, joins, window functions and aggregates behave exactly as they would server-side.</li>
+<li><strong>UI isolation</strong> - heavy wasm work runs in the worker; the interface stays responsive.</li>
+<li><strong>Portability</strong> - all computation is local to the user's machine, which is the "user-side computation" pattern this demo explores.</li>
+</ul>
+<h3>3.3 Runtime layers</h3>
+<table><thead><tr><th>Layer</th><th>Technology</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td>Routing / shell</td><td>react-router 7</td><td>Four routes inside a resizable sidebar layout</td></tr>
+<tr><td>UI components</td><td>shadcn/ui (Radix primitives) + Tailwind CSS</td><td>Accessible components, dark theme</td></tr>
+<tr><td>Charts</td><td>Apache ECharts 6 (tree-shaken core)</td><td>Histogram, pie, line, bubble plots</td></tr>
+<tr><td>SQL editor</td><td>CodeMirror 6 via @uiw/react-codemirror + @codemirror/lang-sql</td><td>Editing with SQL syntax highlighting</td></tr>
+<tr><td>Query engine</td><td>DuckDB-WASM 1.32.0</td><td>SQL execution, aggregation, transactions</td></tr>
+<tr><td>Data transfer</td><td>Apache Arrow</td><td>Worker-to-main-thread result tables</td></tr>
+<tr><td>Layout</td><td>react-resizable-panels</td><td>Draggable sidebar width</td></tr>
+<tr><td>Icons / fonts</td><td>lucide-react, @fontsource</td><td>Visual language (IBM Plex Sans, JetBrains Mono)</td></tr>
+</tbody></table>
+<hr />
+<h2>4. Technology stack</h2>
+<table><thead><tr><th>Area</th><th>Choice</th><th>Version</th></tr></thead><tbody>
+<tr><td>Language</td><td>TypeScript</td><td>5.9</td></tr>
+<tr><td>UI runtime</td><td>React / React DOM</td><td>19.2</td></tr>
+<tr><td>Build tool</td><td>Vite</td><td>7.x</td></tr>
+<tr><td>Styling</td><td>Tailwind CSS + tailwindcss-animate</td><td>3.4</td></tr>
+<tr><td>Component system</td><td>shadcn/ui (new-york) on Radix UI</td><td>-</td></tr>
+<tr><td>Database</td><td>@duckdb/duckdb-wasm</td><td>1.32.0 (pinned)</td></tr>
+<tr><td>Charts</td><td>echarts</td><td>6.1</td></tr>
+<tr><td>Editor</td><td>@uiw/react-codemirror + @codemirror/lang-sql</td><td>4.25 / 6.10</td></tr>
+<tr><td>Routing</td><td>react-router</td><td>7.6</td></tr>
+<tr><td>Panels</td><td>react-resizable-panels</td><td>4.2</td></tr>
+<tr><td>Icons</td><td>lucide-react</td><td>0.562</td></tr>
+<tr><td>Fonts</td><td>@fontsource/ibm-plex-sans, @fontsource/jetbrains-mono</td><td>5.x</td></tr>
+</tbody></table>
+<p><strong>Runtime requirement:</strong> Node.js 20.19+ (or 22.12+) for Vite 7 tooling.</p>
+<hr />
+<h2>5. Data layer</h2>
+<h3>5.1 DuckDB boot sequence</h3>
+<p><code>src/lib/duckdb.ts</code> implements a lazy singleton:</p>
+<ol>
+<li><code>selectBundle(BUNDLES)</code> picks the best wasm build for the browser (EH - exception handling - when supported, otherwise MVP).</li>
+<li>The bundle's worker script is loaded through <code>new Worker(...)</code>; worker and wasm URLs are resolved against the page URL first so they also work with a relative <code>base</code>.</li>
+<li><code>AsyncDuckDB.instantiate(mainModule, pthreadWorker)</code> boots the engine.</li>
+<li>A connection executes the seed script <strong>statement by statement</strong> (the seed is split on <code>;</code> - safe because no literal contains a semicolon).</li>
+<li>The initialized <code>AsyncDuckDB</code> instance is cached in a module-level promise, so React StrictMode double-effects cannot boot the engine twice.</li>
+</ol>
+<h3>5.2 Schema</h3>
+<pre><code class="language-sql">
+books
+  book_id       INTEGER  PK
+  title         VARCHAR
+  author        VARCHAR
+  genre         VARCHAR
+  published     INTEGER
+  pages         INTEGER
+  copies_total  INTEGER
+  publisher     VARCHAR
+  isbn          VARCHAR
+
+members
+  member_id     INTEGER  PK
+  name          VARCHAR
+  email         VARCHAR
+  joined        DATE
+  status        VARCHAR
+
+loans
+  loan_id       INTEGER  PK
+  book_id       INTEGER  -&gt; books.book_id
+  member_id     INTEGER  -&gt; members.member_id
+  loan_date     DATE
+  due_date      DATE
+  return_date   DATE     NULL = still on loan
+  fine_paid     BOOLEAN
+</code></pre>
+<h3>5.3 Seed data</h3>
+<p>The seed script (<code>src/lib/seed.ts</code>) is deterministic and anchored to <code>current_date</code>, so the demo always looks current:</p>
+<ul>
+<li><strong>30 books</strong> across 11 genres with publisher, publication year and valid ISBN-13 check digits. Three titles (<code>War and Peace</code>, <code>The Name of the Wind</code>, <code>The Mythical Man-Month</code>) have a single copy, which is permanently on loan - they demonstrate the "out of stock" state.</li>
+<li><strong>16 members</strong> with join dates and statuses.</li>
+<li><strong>150 historical loans</strong> generated with modular arithmetic over <code>range(1, 151)</code>, all returned.</li>
+<li><strong>30 active loans</strong> - one per book - with <code>return_date IS NULL</code>.</li>
+<li><strong>Demo borrower profile:</strong> member 1 (Ada Lovelace) is deliberately made chronically late (all returns late by 5-16 days, active loan overdue) to demonstrate the reputation meter.</li>
+</ul>
+<p>All generated values derive from row numbers, so every page load produces identical data (relative to today's date).</p>
+<h3>5.4 Query pipeline</h3>
+<p>Every query goes through <code>runQuery(database, sql)</code>:</p>
+<ol>
+<li>Open a connection (<code>database.connect()</code>).</li>
+<li>Execute and measure elapsed time with <code>performance.now()</code>.</li>
+<li>Read the Arrow result table: column names from <code>table.schema.fields</code>.</li>
+<li>Convert each row to a plain array of values through <code>normalizeValue</code>:</li>
+</ol>
+<ul>
+<li><code>BIGINT</code> becomes a JS number when safe, otherwise a string.</li>
+<li>Arrow DATE values arrive as <strong>epoch milliseconds</strong> and are formatted as <code>YYYY-MM-DD</code>.</li>
+<li>TIMESTAMP bigints (microseconds) are formatted as <code>YYYY-MM-DD HH:mm:ss</code>.</li>
+</ul>
+<ol>
+<li>Close the connection in <code>finally</code>.</li>
+</ol>
+<p><code>rowsAsObjects</code> maps column names to object keys for typed query results.</p>
+<blockquote><strong>Implementation note:</strong> Arrow is already returning DATE columns as milliseconds; a conversion that treats the value as days produces an Invalid Date. Similarly DuckDB returns <code>DECIMAL</code> for money arithmetic, so fine expressions are cast to <code>DOUBLE</code> in SQL before reaching the UI.</blockquote>
+<h3>5.5 Data dictionary (exported CSVs)</h3>
+<p>The <code>data/</code> folder contains exports of the seeded database: <code>books.csv</code> (30 rows), <code>members.csv</code> (16 rows), <code>loans.csv</code> (180 rows). They can be re-imported with <code>INSERT INTO table SELECT * FROM read_csv('...')</code>.</p>
+<hr />
+<h2>6. Application modules</h2>
+<h3>6.1 SQL Studio (<code>src/pages/SqlStudio.tsx</code>)</h3>
+<p><strong>Process</strong></p>
+<ol>
+<li>On mount the page requests the database singleton; status shows *Starting / ready / failed*.</li>
+<li>The editor preloads the first example query.</li>
+<li>The user edits SQL, picks an example from the right-hand list, or reads the schema browser.</li>
+<li><strong>Run query</strong> executes the statement and renders either the result grid (columns, rows, row count, elapsed ms) or the error message.</li>
+</ol>
+<p><strong>Technical</strong></p>
+<ul>
+<li>CodeMirror with the SQL language extension, dark theme.</li>
+<li>Full Arrow result set is kept in React state; the grid is scrollable with sticky headers.</li>
+<li>DDL/DML statements are allowed - the workbench is a real SQL console.</li>
+</ul>
+<h3>6.2 VisualizationOfStatus (<code>src/pages/StatusVisualization.tsx</code>)</h3>
+<p><strong>Process</strong></p>
+<ol>
+<li>On mount the page boots DuckDB and runs five aggregate queries.</li>
+<li>Each result becomes an ECharts option object (memoized).</li>
+<li>Charts render inside cards with KPI tiles above.</li>
+</ol>
+<p><strong>Queries</strong></p>
+<table><thead><tr><th>Chart</th><th>Aggregate</th></tr></thead><tbody>
+<tr><td>Books by category (histogram)</td><td><code>count(*)</code> grouped by <code>genre</code></td></tr>
+<tr><td>Rental frequency (pie)</td><td>loans joined to books, grouped by <code>genre</code></td></tr>
+<tr><td>Stock level by week (line)</td><td>27-week series; per week, on-loan = loans overlapping the week; available = total copies - on-loan (clamped at 0)</td></tr>
+<tr><td>Most read books (bubble)</td><td>loans grouped by title; x = pages, y = loans, bubble size = loans</td></tr>
+</tbody></table>
+<p><strong>Technical notes</strong></p>
+<ul>
+<li>ECharts is imported module-by-module (<code>echarts/core</code> + only the four chart types and needed components) to limit bundle size.</li>
+<li><code>EChart</code> (<code>src/components/EChart.tsx</code>) wraps <code>echarts.init</code>, applies options with <code>setOption(option, true)</code>, and resizes with a <code>ResizeObserver</code>.</li>
+</ul>
+<h3>6.3 Borrow-Return (<code>src/pages/BorrowReturn.tsx</code>, <code>src/lib/circulation.ts</code>)</h3>
+<p>This is the transactional module.</p>
+<p><strong>Process - borrowing</strong></p>
+<ol>
+<li>The librarian selects a borrower in the header; the profile card shows identity, membership status and live statistics (active loans, overdue, total loans, fines due).</li>
+<li>The <strong>Requested books</strong> tree lists the catalogue grouped by category. It can be queried by <strong>book name/author, category, publisher, publication year range or ISBN</strong>.</li>
+<li>Each row shows author, publisher, year, ISBN, availability and rental fee. Titles that are fully rented are <strong>greyed out, labelled red "Out of stock"</strong> and cannot be selected.</li>
+<li>Selecting titles builds the <strong>final selection</strong> in the checkout card. Each entry can be removed.</li>
+<li>The librarian sets the <strong>borrow length</strong> (1-90 days, due date previewed), the <strong>payment method</strong>, and confirms the <strong>rental fee is paid</strong> with the Paid switch.</li>
+<li><strong>Rent</strong> stays disabled until at least one book is selected and payment is confirmed. On success the loans are inserted, the confirmation message appears, and the tree/loans/fees refresh.</li>
+</ol>
+<p><strong>Process - returning</strong></p>
+<ol>
+<li><strong>Active loans</strong> lists every open loan with due date, on-time/overdue badge, days borrowed, current fine and paid status.</li>
+<li><strong>Return</strong> opens a dialog with loan dates, days borrowed/overdue, the outstanding fine ($0.25 per day) and a fine-paid switch.</li>
+<li>Confirmation sets <code>return_date = current_date</code> and stores the payment status.</li>
+<li><strong>Recent returns</strong> shows the last six returned loans with paid/unpaid badges; unpaid fines can be marked paid.</li>
+</ol>
+<p><strong>Reputation meter</strong></p>
+<p>A vertical green-yellow-orange-red bar on the right scores each borrower's risk (0-100, higher is worse):</p>
+<pre><code class="language-sql">
+risk = min(100,
+     min(overdueLoans × 22, 40)
+   + lateReturnRatio × 45
+   + min(avgDaysLate × 1.5, 15)
+   + (unpaidFines &gt; 0 ? 10 : 0))
+</code></pre>
+<table><thead><tr><th>Score</th><th>Band</th><th>Color</th></tr></thead><tbody>
+<tr><td>&lt; 25</td><td>Excellent standing</td><td>Green</td></tr>
+<tr><td>&lt; 50</td><td>Good standing</td><td>Yellow</td></tr>
+<tr><td>&lt;= 70</td><td>Watch list</td><td>Orange</td></tr>
+<tr><td>&gt; 70</td><td>High risk</td><td>Red</td></tr>
+</tbody></table>
+<p>The demo borrower scores 91/100 (High risk, red) because every returned loan was late, one loan is overdue and fines are unpaid.</p>
+<p><strong>Write operations</strong></p>
+<pre><code class="language-sql">
+INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date, fine_paid)
+SELECT (SELECT COALESCE(max(loan_id), 0) FROM loans) + row_number() OVER (ORDER BY b.book_id),
+       b.book_id, :member, current_date, current_date + :days, NULL, FALSE
+FROM books b WHERE b.book_id IN (:ids);
+
+UPDATE loans SET return_date = current_date, fine_paid = :paid WHERE loan_id = :loan;
+
+UPDATE loans SET fine_paid = TRUE WHERE loan_id = :loan;
+</code></pre>
+<p>All interpolated values are numeric IDs validated in TypeScript.</p>
+<p><strong>Rental fee policy:</strong> <code>max(1, ceil(pages / 100)) × $0.50</code> per book (e.g., 352 pages = $2.00).</p>
+<h3>6.4 Digitization Planner (<code>src/pages/DigitizationPlanner.tsx</code>, <code>src/lib/optimizer.ts</code>)</h3>
+<p><strong>Process</strong></p>
+<ol>
+<li>The queue starts with ten books (title, pages, priority). Titles can be added or removed.</li>
+<li>Scanner capacity is configured by scanner count (1-5) and pages per scanner per day.</li>
+<li>A scheduling rule is selected: priority first, longest jobs first, or shortest jobs first.</li>
+<li>The schedule recomputes instantly: KPI tiles (titles, total pages, makespan, average utilization), Gantt chart per scanner, and utilization bars.</li>
+</ol>
+<p><strong>Algorithm - greedy list scheduling</strong></p>
+<pre><code class="language-sql">
+order jobs by rule
+availability[scanner] = 0 for all scanners
+for each job in order:
+    scanner = argmin(availability)
+    start   = availability[scanner]
+    duration = max(1, ceil(job.pages / scanner.pagesPerDay))
+    end     = start + duration
+    schedule task; availability[scanner] = end
+makespan = max(end)
+utilization[scanner] = busyDays / makespan
+</code></pre>
+<p>The Gantt bars are colored by priority (low blue, medium amber, high red), scaled to the makespan, with a day axis and legend.</p>
+<hr />
+<h2>7. UI system</h2>
+<ul>
+<li><strong>Theme:</strong> forced dark "OpenCode black" - near-black background (<code>#0a0a0a</code>), neutral gray borders, off-white accents, defined as HSL custom properties in <code>src/index.css</code> and consumed by the Tailwind theme.</li>
+<li><strong>Layout:</strong> <code>AppShell</code> renders a resizable left sidebar (react-resizable-panels, 250px default, 180-380px range) with a collapsible navigation tree:</li>
+<li>Data: SQL Studio, VisualizationOfStatus</li>
+<li>Circulation: Borrow-Return</li>
+<li>Operations: Digitization Planner</li>
+<li>Below 768px the layout stacks vertically.</li>
+<li><strong>Branding:</strong> a hand-drawn SVG library facade (<code>src/components/LibraryLogo.tsx</code>) in the sidebar header.</li>
+<li><strong>Typography:</strong> IBM Plex Sans (UI) and JetBrains Mono (code/numbers), loaded Latin-only from @fontsource.</li>
+</ul>
+<hr />
+<h2>8. Project structure</h2>
+<pre><code class="language-sql">
+app/
+  index.html                  SPA entry point (dark theme root)
+  package.json                Scripts and dependencies
+  vite.config.ts              Vite config: @ alias, dev port 3000, DuckDB excluded from dep pre-bundling
+  tailwind.config.js          Theme tokens, fonts, animations
+  tsconfig*.json              Strict TypeScript project references
+  components.json             shadcn/ui configuration
+  eslint.config.js            ESLint flat config
+  README.md                   Project quick start
+  RUN_DEMO.md                 Step-by-step run instructions
+  docs/
+    TECHNICAL_DOCUMENTATION.md    This document
+    TECHNICAL_DOCUMENTATION.html  Styled, printable version
+  data/
+    books.csv, members.csv, loans.csv   Exported demo dataset
+  src/
+    main.tsx                  Entry point: fonts, router, root render
+    App.tsx                   Route table
+    index.css                 Tailwind + theme variables
+    components/
+      AppShell.tsx            Resizable sidebar tree layout
+      LibraryLogo.tsx         SVG library logo
+      EChart.tsx              ECharts wrapper
+      GanttChart.tsx          Schedule timeline
+      ui/                     shadcn/ui component library (53 components)
+    hooks/use-mobile.ts       Responsive breakpoint hook
+    lib/
+      duckdb.ts               Engine boot, seeding, query + normalization helpers
+      seed.ts                 Schema, seed SQL, example queries
+      analytics.ts            Dashboard aggregate queries
+      circulation.ts          Borrow/return queries, mutations, reputation scoring
+      optimizer.ts            Digitization scheduling model
+      utils.ts                cn() class helper
+    pages/
+      SqlStudio.tsx
+      StatusVisualization.tsx
+      BorrowReturn.tsx
+      DigitizationPlanner.tsx
+</code></pre>
+<hr />
+<h2>9. Build and run</h2>
+<p><strong>Prerequisites:</strong> Node.js 20.19+ / 22.12+ with npm.</p>
+<pre><code class="language-sql">
+npm install        # once (node_modules already exists in the delivered folder)
+npm run dev        # Vite dev server on http://localhost:3000
+npm run build      # tsc -b type check + production bundle into dist/
+npm run lint       # ESLint
+npm run preview    # serve the production build
+</code></pre>
+<p>On Windows, if PowerShell blocks <code>npm.ps1</code>, call <code>npm.cmd</code> directly.</p>
+<hr />
+<h2>10. Verification and quality gates</h2>
+<p>The delivered build was verified as follows:</p>
+<ul>
+<li><code>tsc -b</code> - zero type errors (strict mode, <code>noUnusedLocals</code>, <code>verbatimModuleSyntax</code>, <code>erasableSyntaxOnly</code>).</li>
+<li><code>vite build</code> - production bundle builds successfully.</li>
+<li>ESLint on application code - clean. (The generated shadcn/ui files carry upstream lint warnings.)</li>
+<li>Browser smoke tests - every page rendered, SQL executed (30 rows in ~33 ms), all four charts drew canvases, borrow raised active loans and return resolved an overdue loan with its fine, the reputation meter showed 91/100 red for the demo borrower, and out-of-stock tree rows were greyed out with red labels.</li>
+</ul>
+<hr />
+<h2>11. Extension points</h2>
+<ul>
+<li><strong>Persistent storage:</strong> DuckDB can persist to OPFS (<code>duckdb-opfs</code>), which would keep library transactions between reloads.</li>
+<li><strong>Real optimizer:</strong> replace <code>scheduleJobs</code> with an OR-Tools / Gurobi / Hexaly backend behind the same interface. The original architecture brief describes a local Python sidecar for licensed solvers.</li>
+<li><strong>Large datasets:</strong> register Parquet/CSV files into DuckDB and query them directly.</li>
+<li><strong>Additional members/books:</strong> extend the seed SQL; every module reads the same tables.</li>
+<li><strong>Auth / multi-user:</strong> add a thin API + PostgreSQL, keeping heavy analytics in the browser.</li>
+</ul>
+<hr />
+<h2>12. Limitations and known issues</h2>
+<ul>
+<li>The database is <strong>in-memory</strong>: transactions reset on page reload (seed data is regenerated).</li>
+<li>The dataset is synthetic and small by design.</li>
+<li>The planner is a heuristic, not an optimal solver.</li>
+<li>DuckDB-WASM is a large engine (~34 MB wasm); the first load of a page takes a few seconds while it boots.</li>
+<li>No backend or authentication exists - this is a demonstration.</li>
+</ul>
+<hr />
+<h2>13. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>npm</code> not recognized</td><td>Node.js missing or not on PATH</td><td>Install Node.js LTS, reopen the terminal</td></tr>
+<tr><td><code>npm.ps1 cannot be loaded</code></td><td>PowerShell execution policy</td><td>Use <code>npm.cmd</code> instead of <code>npm</code></td></tr>
+<tr><td>Page stuck on "Loading..."</td><td>DuckDB engine still downloading/booting</td><td>Wait for the wasm to load once; check the console</td></tr>
+<tr><td><code>RuntimeError: null function</code></td><td>Incompatible DuckDB-WASM build</td><td>Ensure @duckdb/duckdb-wasm is 1.32.0</td></tr>
+<tr><td><code>Invalid time value</code> in results</td><td>DATE normalization wrong</td><td>Arrow DATE values are epoch milliseconds</td></tr>
+<tr><td>Charts empty</td><td>Aggregates returned no rows</td><td>Verify the database seeded (SQL Studio: <code>SELECT count(*) FROM books</code>)</td></tr>
+</tbody></table>
+<hr />
+<h2>14. Glossary</h2>
+<ul>
+<li><strong>B/S architecture</strong> - browser/server application model.</li>
+<li><strong>DuckDB-WASM</strong> - the DuckDB analytical database compiled to WebAssembly and run in the browser.</li>
+<li><strong>Arrow</strong> - columnar in-memory data format used to transfer query results from the worker.</li>
+<li><strong>SSVCRM</strong> - not used in this demo (a term from the separate Simio supply-chain work).</li>
+<li><strong>Makespan</strong> - total elapsed days from schedule start to the last job's completion.</li>
+<li><strong>OTIF</strong> - On Time In Full; a supply-chain delivery metric.</li>
+</ul>
+    </main>
+  </div>
+</body>
+</html>

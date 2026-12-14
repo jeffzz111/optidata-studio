@@ -1,0 +1,17 @@
+member_id,name,email,joined,status
+1,Ada Lovelace,ada@example.org,2023-03-14,active
+2,Alan Turing,alan@example.org,2023-05-02,active
+3,Grace Hopper,grace@example.org,2022-11-20,active
+4,Linus Torvalds,linus@example.org,2024-01-08,active
+5,Margaret Hamilton,margaret@example.org,2023-08-30,active
+6,Donald Knuth,donald@example.org,2022-02-11,active
+7,Barbara Liskov,barbara@example.org,2024-03-19,active
+8,Guido van Rossum,guido@example.org,2023-12-05,suspended
+9,Katherine Johnson,katherine@example.org,2021-09-27,active
+10,Tim Berners-Lee,tim@example.org,2024-06-14,active
+11,Radia Perlman,radia@example.org,2023-01-23,active
+12,Dennis Ritchie,dennis@example.org,2022-07-04,inactive
+13,Karen Sparck Jones,karen@example.org,2024-02-29,active
+14,Ken Thompson,ken@example.org,2023-10-17,active
+15,Shafi Goldwasser,shafi@example.org,2024-04-01,active
+16,Edsger Dijkstra,edsger@example.org,2022-12-12,active

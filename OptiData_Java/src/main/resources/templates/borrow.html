@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments :: layout('borrow', ~{::section})}">
+<body>
+<section class="page">
+    <div class="row between" style="align-items: flex-end">
+        <div>
+            <h1 class="page-title">Borrow &amp; Return</h1>
+            <p class="page-sub">Check out requested titles, collect rental fees and process returns.</p>
+        </div>
+        <form method="get" action="/borrow-return" class="row">
+            <span class="muted fs-12">Borrower</span>
+            <select name="memberId" class="select" style="width: 240px" onchange="this.form.submit()">
+                <option th:each="member : ${members}" th:value="${member['member_id']}"
+                        th:text="${member['name']}" th:selected="${member['member_id'] == memberId}"></option>
+            </select>
+        </form>
+    </div>
+
+    <div class="panel" th:if="${notice != null}">
+        <span th:classappend="${noticeError} ? 'error-text' : 'success-text'" th:text="${notice}"></span>
+    </div>
+
+    <div class="panel row" style="align-items: center; gap: 24px; flex-wrap: wrap"
+         th:if="${profile != null and !profile.isEmpty()}">
+        <div class="row" style="gap: 12px; min-width: 260px">
+            <div class="avatar" th:text="${#strings.substring(profile['name'], 0, 1)}"></div>
+            <div>
+                <div class="row">
+                    <span class="fw-600" th:text="${profile['name']}"></span>
+                    <span class="badge" th:text="${profile['status']}"></span>
+                </div>
+                <div class="muted fs-12" th:text="${profile['email']}"></div>
+                <div class="muted fs-12" th:text="|Member since ${profile['joined']}|"></div>
+            </div>
+        </div>
+        <div class="row flex-1" style="gap: 10px">
+            <div class="kpi flex-1"><div class="kpi-value" th:text="${profile['active_loans']}"></div><div class="kpi-label">Active loans</div></div>
+            <div class="kpi flex-1"><div class="kpi-value" style="color:#f87171" th:text="${profile['overdue_loans']}"></div><div class="kpi-label">Overdue</div></div>
+            <div class="kpi flex-1"><div class="kpi-value" th:text="${profile['total_loans']}"></div><div class="kpi-label">Total loans</div></div>
+            <div class="kpi flex-1"><div class="kpi-value" style="color:#f87171"
+                    th:text="|$${#numbers.formatDecimal(profile['fine_due'], 1, 2)}|"></div><div class="kpi-label">Fines due</div></div>
+        </div>
+    </div>
+
+    <div class="grid cols-main">
+        <div class="stack">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><div class="panel-title">Requested books</div>
+                        <div class="panel-sub">Ask for titles, categories, publishers, publication years or ISBNs.</div></div>
+                </div>
+                <form method="get" action="/borrow-return" class="row" style="gap: 8px; flex-wrap: wrap">
+                    <input type="hidden" name="memberId" th:value="${memberId}"/>
+                    <input class="input flex-1" name="search" style="min-width: 240px"
+                           placeholder="Search by book name, author, category, publisher, year or ISBN…"
+                           th:value="${search}"/>
+                    <select class="select" name="genre" style="width: 170px" onchange="this.form.submit()">
+                        <option>All categories</option>
+                        <option th:each="item : ${genres}" th:text="${item}" th:selected="${item == genreFilter}"></option>
+                    </select>
+                    <select class="select" name="publisher" style="width: 210px" onchange="this.form.submit()">
+                        <option>All publishers</option>
+                        <option th:each="item : ${publishers}" th:text="${item}" th:selected="${item == publisherFilter}"></option>
+                    </select>
+                    <select class="select" name="year" style="width: 170px" onchange="this.form.submit()">
+                        <option th:each="item : ${yearOptions}" th:text="${item}" th:selected="${item == yearFilter}"></option>
+                    </select>
+                    <button class="btn btn-outline btn-sm" type="submit">Search</button>
+                </form>
+
+                <div class="row between mt-2">
+                    <span class="muted fs-12" th:text="|${#lists.size(filteredBooks)} title(s) match the request|"></span>
+                    <a class="btn btn-ghost btn-sm" href="/borrow-return" th:if="${filtersActive}">Reset filters</a>
+                </div>
+
+                <form method="post" action="/borrow/rent" id="rentForm">
+                    <input type="hidden" name="memberId" th:value="${memberId}"/>
+                    <div class="tree-scroll mt-2">
+                        <details class="tree-group" th:each="group : ${groupedBooks}" open>
+                            <summary th:text="${group.key}"></summary>
+                            <label class="tree-row" th:each="book : ${group.value}"
+                                   th:classappend="${book['available'] <= 0} ? 'oos'">
+                                <input type="checkbox" class="checkbox" name="bookIds" th:value="${book['book_id']}"
+                                       th:disabled="${book['available'] <= 0}"
+                                       th:attr="data-title=${book['title']},data-fee=${book['fee']}"
+                                       onchange="updateCheckout()"/>
+                                <div class="flex-1">
+                                    <div class="row">
+                                        <span class="book-title" th:classappend="${book['available'] <= 0} ? 'oos'"
+                                              th:text="${book['title']}"></span>
+                                        <span class="badge badge-red" th:if="${book['available'] <= 0}">Out of stock</span>
+                                        <span class="muted fs-10" th:if="${book['available'] > 0}"
+                                              th:text="|${book['available']} of ${book['copies_total']} available|"></span>
+                                    </div>
+                                    <span class="book-meta"
+                                          th:text="|${book['author']} · ${book['publisher']} · ${book['published']} · ISBN ${book['isbn']}|"></span>
+                                </div>
+                                <span class="muted mono" th:text="|$${#numbers.formatDecimal(book['fee'], 1, 2)}|"></span>
+                            </label>
+                        </details>
+                    </div>
+
+                    <div class="panel-title mt-2">Checkout</div>
+                    <div id="selectionList" class="muted fs-12">Select available titles in the tree to build the final selection.</div>
+                    <div class="row mt-2" style="gap: 12px; align-items: flex-end">
+                        <div class="form-field">
+                            <label class="form-label">Borrow length (days)</label>
+                            <input type="number" name="days" class="input" value="14" min="1" max="90" style="width: 150px"/>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Payment method</label>
+                            <select name="paymentMethod" class="select" style="width: 150px">
+                                <option>Card</option>
+                                <option>Cash</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row between mt-2"
+                         style="background: #141414; border: 1px solid #262626; border-radius: 10px; padding: 10px 14px">
+                        <div>
+                            <div class="kpi-label">Total rental fee</div>
+                            <div class="fs-18 fw-600" id="totalFee">$0.00</div>
+                        </div>
+                        <label class="row" style="gap: 8px">
+                            <span class="fs-12">Paid</span>
+                            <input type="checkbox" name="paid" value="true" class="checkbox" style="margin-top: 0"/>
+                        </label>
+                    </div>
+                    <button class="btn btn-block mt-2" type="submit">Rent selected books</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><div class="panel-title">Borrower reputation</div>
+                        <div class="panel-sub">Risk from overdue loans, late returns and unpaid fines.</div></div>
+                </div>
+                <div class="rep-wrap" th:if="${reputation != null}">
+                    <div class="rep-scale">
+                        <span class="fs-10 muted">High</span>
+                        <div class="rep-bar">
+                            <div class="rep-marker" th:style="|bottom: ${reputation.risk()}%|"></div>
+                        </div>
+                        <span class="fs-10 muted">Low</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="row">
+                            <span class="rep-dot" th:style="|background: ${reputationColor}|"></span>
+                            <span class="fw-600" th:style="|color: ${reputationColor}|" th:text="${reputation.label()}"></span>
+                        </div>
+                        <div class="row" style="align-items: baseline; gap: 4px">
+                            <span class="fs-22 fw-600" th:style="|color: ${reputationColor}|" th:text="${reputation.risk()}"></span>
+                            <span class="muted fs-12">/ 100 risk</span>
+                        </div>
+                        <div class="muted fs-12" th:text="|Credit standing: ${100 - reputation.risk()} / 100|"></div>
+                        <div class="row mt-2">
+                            <div class="kpi flex-1"><div class="kpi-value" style="font-size: 15px"
+                                    th:text="|${profile['late_returns']} of ${profile['returned_loans']}|"></div><div class="kpi-label">Late returns</div></div>
+                            <div class="kpi flex-1"><div class="kpi-value" style="font-size: 15px"
+                                    th:text="${#numbers.formatDecimal(profile['avg_days_late'], 1, 1)}"></div><div class="kpi-label">Avg. days late</div></div>
+                            <div class="kpi flex-1"><div class="kpi-value" style="font-size: 15px"
+                                    th:text="${profile['overdue_loans']}"></div><div class="kpi-label">Overdue now</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div><div class="panel-title">Active loans &amp; returns</div>
+                        <div class="panel-sub" th:text="|${#lists.size(activeLoans)} book(s) currently out.|"></div></div>
+                </div>
+                <p class="muted" th:if="${activeLoans.isEmpty()}">No active loans for this member.</p>
+                <div class="list-row" th:each="loan : ${activeLoans}">
+                    <div style="min-width: 0">
+                        <div class="truncate fw-600 fs-12" th:text="${loan['title']}"></div>
+                        <div class="muted fs-11" th:text="${loan['genre']}"></div>
+                    </div>
+                    <div>
+                        <div class="mono" th:text="${loan['due_date']}"></div>
+                        <span class="badge badge-red" th:if="${loan['days_overdue'] > 0}"
+                              th:text="|${loan['days_overdue']}d overdue|"></span>
+                        <span class="badge" th:if="${loan['days_overdue'] <= 0}">on time</span>
+                    </div>
+                    <div class="mono muted" th:text="|${loan['days_borrowed']} d|"></div>
+                    <div th:if="${loan['fine'] > 0}">
+                        <div class="mono fs-11" th:text="|$${#numbers.formatDecimal(loan['fine'], 1, 2)}|"></div>
+                        <span class="badge badge-green" th:if="${loan['fine_paid']}">paid</span>
+                        <span class="badge badge-red" th:if="${!loan['fine_paid']}">unpaid</span>
+                    </div>
+                    <form method="post" action="/borrow/return" class="row" style="gap: 6px">
+                        <input type="hidden" name="memberId" th:value="${memberId}"/>
+                        <input type="hidden" name="loanId" th:value="${loan['loan_id']}"/>
+                        <label class="row fs-11" style="gap: 4px" th:if="${loan['fine'] > 0}">
+                            <input type="checkbox" name="finePaid" value="true" class="checkbox" style="margin-top: 0"/> fine paid
+                        </label>
+                        <button class="btn btn-outline btn-sm" type="submit">Return</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div><div class="panel-title">Recent returns</div>
+                        <div class="panel-sub">Returned loans and their fine status.</div></div>
+                </div>
+                <p class="muted" th:if="${recentReturns.isEmpty()}">No returns yet for this member.</p>
+                <div class="list-row" th:each="loan : ${recentReturns}">
+                    <div style="min-width: 0">
+                        <div class="truncate fs-12" th:text="${loan['title']}"></div>
+                        <div class="muted fs-11"
+                             th:text="|returned ${loan['return_date']} · ${loan['days_late'] > 0 ? loan['days_late'] + 'd late' : 'on time'}|"></div>
+                    </div>
+                    <div class="row" style="gap: 6px">
+                        <span class="badge badge-grey" th:if="${loan['fine'] <= 0}">no fine</span>
+                        <span class="badge badge-green" th:if="${loan['fine'] > 0 and loan['fine_paid']}">paid</span>
+                        <th:block th:if="${loan['fine'] > 0 and !loan['fine_paid']}">
+                            <span class="badge badge-red" th:text="|unpaid $${#numbers.formatDecimal(loan['fine'], 1, 2)}|"></span>
+                            <form method="post" action="/borrow/mark-paid">
+                                <input type="hidden" name="memberId" th:value="${memberId}"/>
+                                <input type="hidden" name="loanId" th:value="${loan['loan_id']}"/>
+                                <button class="btn btn-ghost btn-sm" type="submit">Mark paid</button>
+                            </form>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function updateCheckout() {
+        const boxes = [...document.querySelectorAll('#rentForm input[name="bookIds"]:checked')];
+        const total = boxes.reduce((sum, box) => sum + Number(box.dataset.fee || 0), 0);
+        document.getElementById('totalFee').textContent = '$' + total.toFixed(2);
+        const list = document.getElementById('selectionList');
+        if (boxes.length === 0) {
+            list.textContent = 'Select available titles in the tree to build the final selection.';
+            return;
+        }
+        list.innerHTML = boxes
+            .map((box) => '<div>' + box.dataset.title + ' <span style="color:#737373">$' + Number(box.dataset.fee).toFixed(2) + '</span></div>')
+            .join('');
+    }
+</script>
+</section>
+</body>
+</html>

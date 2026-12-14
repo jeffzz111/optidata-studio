@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OptiData Studio - Technical Documentation</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111113;
+    --muted: #5b5b66;
+    --line: #e3e3e8;
+    --bg: #f5f5f7;
+    --paper: #ffffff;
+    --code-bg: #111113;
+    --accent: #111113;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 48px 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(17, 17, 19, 0.06);
+    overflow: hidden;
+  }
+  .cover {
+    padding: 48px 56px 36px;
+    background: var(--accent);
+    color: #fafafa;
+  }
+  .cover .kicker {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .cover h1 {
+    margin: 10px 0 6px;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .cover .subtitle { margin: 0; color: #d4d4d8; font-size: 16px; }
+  .cover .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 22px;
+    font-size: 12px;
+    color: #a1a1aa;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .content { padding: 40px 56px 56px; }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 1.6em 0 0.55em;
+  }
+  h1 { font-size: 28px; margin-top: 0; }
+  h2 { font-size: 21px; padding-top: 0.55em; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; }
+  h4 { font-size: 15px; }
+  p { margin: 0.65em 0; }
+  a { color: var(--ink); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+  ul, ol { margin: 0.6em 0; padding-left: 1.5em; }
+  li { margin: 0.28em 0; }
+  strong { font-weight: 600; }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    background: #f0f0f3;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: #e4e4e7;
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: 12.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0 1.4em;
+    font-size: 13.5px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--ink);
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  blockquote {
+    margin: 1em 0;
+    padding: 10px 16px;
+    border-left: 3px solid var(--ink);
+    background: #f7f7f9;
+    color: var(--muted);
+  }
+  blockquote p { margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12px; }
+    .page { border: none; box-shadow: none; border-radius: 0; }
+    .cover { padding: 32px 40px 24px; }
+    .content { padding: 24px 40px 40px; }
+    h2 { break-after: avoid; }
+    table, pre, blockquote { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="cover">
+      <div class="kicker">Technical Documentation</div>
+      <h1>OptiData Studio</h1>
+      <p class="subtitle">Book-library B/S demo - Python + C++ edition</p>
+      <div class="meta"><span>Version 0.1.0</span><span>December 2026</span><span>Python 3.12 / NiceGUI / DuckDB / C++17</span></div>
+    </header>
+    <main class="content">
+<h1>OptiData Studio - Python + C++ Edition</h1>
+<h2>Technical Documentation</h2>
+<p><strong>Project:</strong> Book-library B/S demo application (Python + C++ stack) <strong>Version:</strong> 0.1.0 <strong>Date:</strong> December 2026 <strong>Stack:</strong> Python 3.12 · NiceGUI 4.2 · DuckDB 2.0 · C++17 (MSVC) · ECharts</p>
+<hr />
+<h2>1. Executive summary</h2>
+<p>This edition re-implements the OptiData Studio book-library demo on a <strong>Python + C++</strong> stack. It is a true browser/server (B/S) application: the browser is a thin client, a Python server renders the UI and owns the database, and a native C++ executable performs the compute-heavy work.</p>
+<p>Three layers cooperate:</p>
+<ul>
+<li><strong>Python / NiceGUI</strong> - the web application: layout, theme, views and event handling.</li>
+<li><strong>DuckDB</strong> - the relational database that runs in the background of the server process, chosen for large-data analytics.</li>
+<li><strong>C++ core</strong> - a compiled native binary invoked by the server for scheduling optimization and borrower risk scoring.</li>
+</ul>
+<p>Every feature of the TypeScript edition is present, plus a dedicated analytical page that exercises SQL window functions and CTEs.</p>
+<hr />
+<h2>2. Product overview</h2>
+<table><thead><tr><th>Module</th><th>Purpose</th><th>Key interactions</th></tr></thead><tbody>
+<tr><td>SQL Studio</td><td>Ad-hoc SQL against the library database</td><td>Edit SQL, load examples, run, inspect results and timing</td></tr>
+<tr><td>VisualizationOfStatus</td><td>Dashboard</td><td>Category histogram, rental pie, weekly stock line, most-read bubbles</td></tr>
+<tr><td>Circulation Analytics</td><td>Analytical layer</td><td>Monthly circulation with moving average, genre performance, RFM segments, Pareto, overdue aging, inventory turnover</td></tr>
+<tr><td>Borrow-Return</td><td>Circulation desk</td><td>Borrower profile, queryable book tree, out-of-stock marking, rental fees, paid gating, returns, fines, reputation meter</td></tr>
+<tr><td>Digitization Planner</td><td>Scheduling</td><td>Queue management, scanner capacity, scheduling rule, Gantt chart, utilization</td></tr>
+</tbody></table>
+<hr />
+<h2>3. Architecture</h2>
+<h3>3.1 B/S deployment</h3>
+<pre><code class="language-sql">
+┌──────────────────────────── Browser ────────────────────────────┐
+│  Thin client: HTML/JS rendered by NiceGUI                        │
+│  (Quasar components + ECharts, updated over WebSocket)           │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │ HTTP + WebSocket
+┌──────────────────────────────┴──────────────────────────────────┐
+│  Python server process (NiceGUI -&gt; FastAPI -&gt; uvicorn)          │
+│    ├── app.py            views, layout, theme                    │
+│    ├── library_db.py     repository over DuckDB                  │
+│    ├── analytics.py      analytical SQL                          │
+│    └── core_bridge.py    subprocess bridge ──► cpp/core.exe      │
+│                                                                  │
+│  DuckDB engine (background) ── data/library.duckdb               │
+└──────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The browser never touches the database. The DuckDB file is owned by the server process, which is why the demo is a genuine B/S application rather than a static page.</p>
+<h3>3.2 Why these technologies</h3>
+<ul>
+<li><strong>NiceGUI</strong> keeps the whole UI in Python while serving a modern browser interface. Under the hood it is FastAPI + uvicorn, so the same process could expose a JSON API later.</li>
+<li><strong>DuckDB</strong> is an analytical, columnar, vectorised engine. It handles joins, window functions and aggregates over large tables efficiently, reads/writes Parquet natively, and runs embedded - no database server to install.</li>
+<li><strong>C++</strong> demonstrates the "computation on the user side" pattern from the original brief: the two compute-heavy routines live in native code, called through a clean process boundary.</li>
+</ul>
+<h3>3.3 Process boundary</h3>
+<p>The C++ core is a standalone executable. Python starts it with <code>subprocess.run</code>, sends a tab-separated request on stdin and parses tab-separated output from stdout. This keeps the compute isolated (crash- and language-safe) and mirrors how a real sidecar service would be integrated.</p>
+<hr />
+<h2>4. Technology stack</h2>
+<table><thead><tr><th>Area</th><th>Choice</th><th>Version</th></tr></thead><tbody>
+<tr><td>Language (server)</td><td>Python</td><td>3.12</td></tr>
+<tr><td>Web UI framework</td><td>NiceGUI</td><td>4.2.0</td></tr>
+<tr><td>ASGI stack (under NiceGUI)</td><td>FastAPI + uvicorn</td><td>bundled</td></tr>
+<tr><td>Database</td><td>DuckDB (Python client)</td><td>2.0.1</td></tr>
+<tr><td>Compute core</td><td>C++17, MSVC</td><td>Visual Studio 2026</td></tr>
+<tr><td>Charts</td><td>ECharts (via NiceGUI)</td><td>bundled</td></tr>
+<tr><td>Data interchange</td><td>stdin/stdout tab protocol, CSV, Parquet-ready</td><td>-</td></tr>
+</tbody></table>
+<hr />
+<h2>5. Repository layout</h2>
+<pre><code class="language-sql">
+python-cpp/
+  app.py               NiceGUI application: shell, theme, five views
+  library_db.py        DuckDB repository: schema, seed, queries, transactions
+  analytics.py         Analytical SQL layer (CTEs, window functions, RFM)
+  core_bridge.py       Python &lt;-&gt; C++ protocol bridge
+  export_csv.py        Exports the seeded tables to CSV
+  requirements.txt     nicegui==4.2.0, duckdb==2.0.1
+  run.ps1              Start script
+  README.md            Quick start
+  cpp/
+    core.cpp           Native compute core
+    build.ps1          MSVC build script
+    core.exe           Compiled binary
+  data/
+    library.duckdb     Database (created and seeded on first run)
+    books.csv          Exported data (30 rows)
+    members.csv        Exported data (16 rows)
+    loans.csv          Exported data (180 rows)
+  docs/
+    TECHNICAL_DOCUMENTATION.md
+    TECHNICAL_DOCUMENTATION.html
+</code></pre>
+<hr />
+<h2>6. Data layer</h2>
+<h3>6.1 Schema</h3>
+<pre><code class="language-sql">
+books
+  book_id      INTEGER PK     title        VARCHAR
+  author       VARCHAR        genre        VARCHAR
+  published    INTEGER        pages        INTEGER
+  copies_total INTEGER        publisher    VARCHAR
+  isbn         VARCHAR
+
+members
+  member_id    INTEGER PK     name         VARCHAR
+  email        VARCHAR        joined       DATE
+  status       VARCHAR
+
+loans
+  loan_id      INTEGER PK     book_id      INTEGER -&gt; books
+  member_id    INTEGER -&gt; members
+  loan_date    DATE           due_date     DATE
+  return_date  DATE (NULL = on loan)
+  fine_paid    BOOLEAN
+</code></pre>
+<p>Indexes: <code>loans(book_id)</code>, <code>loans(member_id)</code>, <code>loans(return_date)</code> - the access paths used by availability, borrower history and overdue queries.</p>
+<h3>6.2 Seeding process</h3>
+<p><code>LibraryStore.seed()</code> runs on first startup and is deterministic relative to <code>current_date</code>:</p>
+<ol>
+<li>Clear the three tables inside a transaction.</li>
+<li>Insert 30 books (with publisher and ISBN-13) and 16 members.</li>
+<li>Generate 150 historical loans with modular arithmetic, plus 30 active loans (one per book).</li>
+<li>Adjust the demo borrower (member 1, Ada Lovelace): every returned loan becomes late by 5-16 days and her open loan becomes overdue.</li>
+</ol>
+<p>Because three titles have a single copy which is on loan, the Borrow-Return tree always demonstrates the out-of-stock state.</p>
+<h3>6.3 Transactions</h3>
+<p>Rentals and returns are single statements executed on the shared connection; the seed itself is wrapped in <code>BEGIN TRANSACTION</code> / <code>COMMIT</code> with rollback on failure.</p>
+<h3>6.4 Scaling to large data sets</h3>
+<ul>
+<li>DuckDB is columnar and vectorised; queries stay fast as tables grow into millions of rows.</li>
+<li>Indexes cover the hot access paths; further indexes can be added per workload.</li>
+<li>Bulk data can be imported from Parquet/CSV with <code>read_parquet</code> / <code>read_csv</code> without loading rows into Python.</li>
+<li>Result tables should be paginated once row counts grow; the repository methods are the single place to add <code>LIMIT/OFFSET</code>.</li>
+<li>For multi-user transactional traffic, <code>LibraryStore</code> is the seam to swap in PostgreSQL; analytical reads could stay on a DuckDB/Parquet replica.</li>
+</ul>
+<hr />
+<h2>7. C++ compute core</h2>
+<h3>7.1 Build</h3>
+<p><code>cpp/build.ps1</code> locates the Visual Studio installation, imports <code>vcvars64.bat</code> and compiles:</p>
+<pre><code class="language-sql">
+cl /nologo /EHsc /O2 /std:c++17 core.cpp /Fe:core.exe
+</code></pre>
+<h3>7.2 Protocol</h3>
+<pre><code class="language-sql">
+core schedule &lt;scanners&gt; &lt;pagesPerDay&gt; &lt;rule&gt; &lt;jobCount&gt;
+  stdin : jobCount lines of  id&lt;TAB&gt;title&lt;TAB&gt;pages&lt;TAB&gt;priority
+  stdout: TASK&lt;TAB&gt;jobId&lt;TAB&gt;title&lt;TAB&gt;scanner&lt;TAB&gt;start&lt;TAB&gt;end&lt;TAB&gt;pages&lt;TAB&gt;priority
+          MAKESPAN&lt;TAB&gt;days
+
+core risk &lt;overdueLoans&gt; &lt;lateReturns&gt; &lt;returnedLoans&gt; &lt;avgDaysLate&gt; &lt;fineDue&gt;
+  stdout: RISK&lt;TAB&gt;score&lt;TAB&gt;band
+</code></pre>
+<h3>7.3 Scheduling algorithm</h3>
+<p>Greedy list scheduling:</p>
+<ol>
+<li>Sort jobs by the selected rule (priority descending, longest pages first, or shortest pages first).</li>
+<li>For each job, pick the scanner that becomes free earliest.</li>
+<li>Duration = <code>max(1, ceil(pages / pagesPerDay))</code>; the job starts when that scanner is free.</li>
+<li>Update scanner availability; the makespan is the last end time.</li>
+</ol>
+<p>It is O(n log n + n·m) and produces a deterministic, good-quality schedule - a heuristic, not an optimal solver. The interface is deliberately narrow so OR-Tools, Gurobi or Hexaly could replace it later.</p>
+<h3>7.4 Risk scoring</h3>
+<pre><code class="language-sql">
+risk = min(100,
+     min(overdueLoans × 22, 40)
+   + lateReturnRatio × 45
+   + min(avgDaysLate × 1.5, 15)
+   + (unpaidFines &gt; 0 ? 10 : 0))
+</code></pre>
+<p>Bands: below 25 excellent (green), below 50 good (yellow), 70 or below watch (orange), above 70 high risk (red).</p>
+<hr />
+<h2>8. Application modules and processes</h2>
+<h3>8.1 SQL Studio</h3>
+<p><strong>Process:</strong> the user edits SQL, optionally loads an example, presses <strong>Run query</strong>; the server executes it on DuckDB and pushes the result table back over the WebSocket.</p>
+<p><strong>Technical:</strong> the server-side <code>LibraryStore.run_sql</code> executes any statement, returns column names and rows, and the UI renders them as an HTML table. DDL and DML are allowed - it is a real SQL console.</p>
+<h3>8.2 VisualizationOfStatus</h3>
+<p><strong>Process:</strong> opening the page runs five aggregate queries and renders KPI tiles plus four ECharts.</p>
+<table><thead><tr><th>Chart</th><th>Aggregate</th></tr></thead><tbody>
+<tr><td>Books by category</td><td><code>count(*)</code> per genre</td></tr>
+<tr><td>Rental frequency</td><td>loans joined to books, grouped by genre</td></tr>
+<tr><td>Stock level by week</td><td>27-week series: books on loan per week; available = copies - on loan</td></tr>
+<tr><td>Most read books</td><td>loans per title; x = pages, y = loans, bubble size = loans</td></tr>
+</tbody></table>
+<h3>8.3 Circulation Analytics</h3>
+<p>A dedicated analytical layer (<code>analytics.py</code>). Available analyses:</p>
+<table><thead><tr><th>Analysis</th><th>Technique</th></tr></thead><tbody>
+<tr><td>Summary KPIs</td><td>Scalar subqueries, conditional aggregates</td></tr>
+<tr><td>Monthly circulation</td><td><code>date_trunc</code>, window <code>avg ... ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> (3-month moving average)</td></tr>
+<tr><td>Genre performance</td><td>Aggregation with <code>FILTER (WHERE ...)</code>, join to stock, turnover and late ratio</td></tr>
+<tr><td>Member segmentation</td><td>RFM-style scoring with <code>ntile(3)</code> window functions over recency and frequency</td></tr>
+<tr><td>Demand Pareto</td><td><code>row_number</code> plus cumulative <code>sum(...) OVER (ORDER BY loans DESC ROWS UNBOUNDED PRECEDING)</code></td></tr>
+<tr><td>Overdue aging</td><td><code>CASE</code> bucketing over <code>current_date - due_date</code></td></tr>
+<tr><td>Inventory turnover</td><td>Per-title copy utilisation with <code>LEFT JOIN</code></td></tr>
+</tbody></table>
+<p><strong>Process:</strong> each analysis is a plain function returning rows; the page renders charts and tables from them. New analyses are registered in the <code>ANALYSES</code> list.</p>
+<h3>8.4 Borrow-Return</h3>
+<p><strong>Borrowing process</strong></p>
+<ol>
+<li>Select the borrower; the profile card loads identity and statistics.</li>
+<li>Query the tree by title/author, category, publisher, publication year or ISBN.</li>
+<li>Titles are grouped by genre in collapsible sections; <strong>out-of-stock titles are greyed out, labelled red and cannot be selected</strong>.</li>
+<li>Tick the titles for the final selection; the checkout panel lists them with per-book fees.</li>
+<li>Choose the borrow length (due date preview), the payment method and mark the fee <strong>paid</strong>; only then can the books be rented.</li>
+<li>The server inserts the loans; the tree, loans and totals refresh.</li>
+</ol>
+<p><strong>Returning process</strong></p>
+<ol>
+<li>Active loans show due date, overdue status, days borrowed, fine and paid state.</li>
+<li>The Return dialog shows the loan summary, the computed fine ($0.25 per day) and a fine-paid switch.</li>
+<li>Confirming sets <code>return_date</code> and the paid status.</li>
+<li>Recent returns can be marked paid later.</li>
+</ol>
+<p><strong>Reputation meter:</strong> a vertical green-yellow-orange-red gauge per borrower, computed by the C++ core (see 7.4).</p>
+<h3>8.5 Digitization Planner</h3>
+<p><strong>Process</strong></p>
+<ol>
+<li>Configure scanner count, pages per scanner per day and the scheduling rule.</li>
+<li>Add or remove titles in the queue.</li>
+<li>The C++ scheduler is invoked on every change; the UI renders KPIs, a Gantt chart per scanner and utilization bars.</li>
+</ol>
+<hr />
+<h2>9. UI and theme</h2>
+<ul>
+<li>OpenCode-black dark theme: <code>#0a0a0a</code> background, <code>#0f0f0f</code> panels, <code>#262626</code> borders, off-white text, mono accents.</li>
+<li>Layout: top brand bar, collapsible left navigation grouped as Data, Analytics, Circulation and Operations, and a content area rebuilt per view.</li>
+<li>Custom CSS (in <code>app.py</code>) styles panels, tables, the tree, badges, the reputation gauge and the Gantt.</li>
+</ul>
+<hr />
+<h2>10. Build and run</h2>
+<p><strong>Prerequisites:</strong> Python 3.12 with a virtual environment, Node is not needed.</p>
+<pre><code class="language-sql">
+# 1. Python dependencies
+pip install -r requirements.txt
+
+# 2. Build the C++ core (once)
+powershell -ExecutionPolicy Bypass -File cpp\build.ps1
+
+# 3. Start the app
+.\run.ps1
+</code></pre>
+<p>Open http://localhost:8080</p>
+<p>The database is created and seeded on first run. Delete <code>data/library.duckdb</code> to reset it.</p>
+<hr />
+<h2>11. Verification</h2>
+<p>The delivered build was verified against the running application:</p>
+<ul>
+<li>C++ core compiled with MSVC and was tested standalone (schedule + risk).</li>
+<li>DuckDB repository: 30 books, 16 members, 180 loans; borrower profile matches expectations (9/9 late returns, 9.0 average days late, $19.75 fines).</li>
+<li>All six analyses returned rows over CTEs and window functions.</li>
+<li>Browser smoke tests: SQL query returned 30 rows; the dashboard drew 4 chart canvases; analytics rendered 3 charts and 3 tables; the Borrow-Return tree showed 30 titles with 3 greyed/red out-of-stock rows and the reputation meter at 91/100 "High risk" (red); the planner rendered 10 Gantt bars across 3 scanner lanes with a 9-day makespan computed in C++.</li>
+</ul>
+<hr />
+<h2>12. Limitations</h2>
+<ul>
+<li>DuckDB allows one read-write process; tools cannot open the database file while the server runs (use the app's SQL Studio or stop the server first).</li>
+<li>The database is a local file - no authentication or multi-user access control.</li>
+<li>The scheduler is a heuristic, not an exact optimizer.</li>
+<li>ECharts tooltip functions are limited in the Python port (per-point sizes are pre-computed instead).</li>
+</ul>
+<hr />
+<h2>13. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>ModuleNotFoundError: nicegui</code></td><td>Dependencies missing</td><td><code>pip install -r requirements.txt</code></td></tr>
+<tr><td><code>C++ core not built</code></td><td><code>core.exe</code> missing</td><td><code>powershell -ExecutionPolicy Bypass -File cpp\build.ps1</code></td></tr>
+<tr><td><code>Cannot open file ... library.duckdb</code></td><td>Another process holds the DB</td><td>Stop the running server first</td></tr>
+<tr><td>Port 8080 in use</td><td>Another app</td><td>Change the port in <code>ui.run(port=...)</code></td></tr>
+<tr><td>Page renders without data</td><td>Seed failed</td><td>Delete <code>data/library.duckdb</code> and restart</td></tr>
+</tbody></table>
+<hr />
+<h2>14. Glossary</h2>
+<ul>
+<li><strong>B/S architecture</strong> - browser/server application model.</li>
+<li><strong>NiceGUI</strong> - Python framework that renders browser UIs over FastAPI/WebSocket.</li>
+<li><strong>DuckDB</strong> - embedded columnar analytical database.</li>
+<li><strong>RFM</strong> - Recency, Frequency, Monetary segmentation technique.</li>
+<li><strong>Pareto analysis</strong> - identifying the few items responsible for most of an effect.</li>
+<li><strong>Makespan</strong> - total duration of a schedule from start to the last completion.</li>
+<li><strong>Sidecar</strong> - a local companion process (here, the C++ core) invoked by the server.</li>
+</ul>
+    </main>
+  </div>
+</body>
+</html>

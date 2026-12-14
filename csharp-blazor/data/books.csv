@@ -1,0 +1,31 @@
+book_id,title,author,genre,published,pages,copies_total,publisher,isbn
+1,The Pragmatic Programmer,Andrew Hunt & David Thomas,Technology,1999,352,3,Addison-Wesley,978-1-01000-001-3
+2,Clean Code,Robert C. Martin,Technology,2008,464,2,Prentice Hall,978-1-02001-002-6
+3,Designing Data-Intensive Applications,Martin Kleppmann,Technology,2017,616,2,O'Reilly Media,978-1-03002-003-9
+4,The Art of War,Sun Tzu,Strategy,1910,112,5,Dover Publications,978-1-04003-004-2
+5,Meditations,Marcus Aurelius,Philosophy,180,254,3,Penguin Classics,978-1-05004-005-5
+6,The Little Prince,Antoine de Saint-Exupery,Fiction,1943,96,4,Harcourt,978-1-06005-006-8
+7,Dune,Frank Herbert,Science Fiction,1965,620,3,Ace Books,978-1-07006-007-1
+8,War and Peace,Leo Tolstoy,Fiction,1869,1225,1,Vintage,978-1-08007-008-4
+9,Crime and Punishment,Fyodor Dostoevsky,Fiction,1866,671,2,Penguin Classics,978-1-09004-009-1
+10,The Odyssey,Homer,Classics,1996,560,3,Oxford University Press,978-1-10008-010-9
+11,Sapiens,Yuval Noah Harari,History,2011,498,3,Harper,978-1-11009-011-2
+12,"Thinking, Fast and Slow",Daniel Kahneman,Psychology,2011,499,2,"Farrar, Straus and Giroux",978-1-12010-012-2
+13,The Lean Startup,Eric Ries,Business,2011,336,3,Crown Business,978-1-13011-013-5
+14,Zero to One,Peter Thiel,Business,2014,224,2,Crown Business,978-1-14011-014-9
+15,Foundation,Isaac Asimov,Science Fiction,1951,255,4,Bantam Books,978-1-15012-015-2
+16,Neuromancer,William Gibson,Science Fiction,1984,271,2,Ace Books,978-1-16006-016-5
+17,The Hobbit,J.R.R. Tolkien,Fantasy,1937,310,3,Houghton Mifflin,978-1-17013-017-9
+18,Pride and Prejudice,Jane Austen,Classics,1813,432,3,Penguin Classics,978-1-18004-018-5
+19,1984,George Orwell,Fiction,1949,328,4,Signet Classics,978-1-19014-019-6
+20,Brave New World,Aldous Huxley,Science Fiction,1932,311,2,Harper Perennial,978-1-20015-020-7
+21,The Name of the Wind,Patrick Rothfuss,Fantasy,2007,662,1,DAW Books,978-1-21016-021-0
+22,A Brief History of Time,Stephen Hawking,Science,1988,212,3,Bantam Books,978-1-22012-022-8
+23,"Guns, Germs, and Steel",Jared Diamond,History,1997,480,2,W. W. Norton,978-1-23017-023-7
+24,The Mythical Man-Month,Frederick P. Brooks Jr.,Technology,1975,322,1,Addison-Wesley,978-1-24000-024-1
+25,Refactoring,Martin Fowler,Technology,2018,448,2,Addison-Wesley,978-1-25000-025-5
+26,Python Data Science Handbook,Jake VanderPlas,Data Science,2016,541,3,O'Reilly Media,978-1-26002-026-7
+27,Storytelling with Data,Cole Nussbaumer Knaflic,Data Science,2015,288,2,Wiley,978-1-27018-027-2
+28,The Great Gatsby,F. Scott Fitzgerald,Classics,1925,180,4,Scribner,978-1-28019-028-5
+29,Moby-Dick,Herman Melville,Classics,1851,720,2,Penguin Classics,978-1-29004-029-7
+30,The Silent Patient,Alex Michaelides,Thriller,2019,336,3,Celadon Books,978-1-30020-030-7

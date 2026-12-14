@@ -1,0 +1,37 @@
+@using csharp_blazor.Services
+
+@if (Rows.Count == 0)
+{
+    <p class="muted">No data yet.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    @foreach (var column in Columns)
+                    {
+                        <th>@column</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Rows)
+                {
+                    <tr>
+                        @foreach (var column in Columns)
+                        {
+                            <td>@Fmt.Cell(row.TryGetValue(column, out var value) ? value : null)</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<string> Columns { get; set; } = [];
+    [Parameter] public IReadOnlyList<Dictionary<string, object?>> Rows { get; set; } = [];
+}

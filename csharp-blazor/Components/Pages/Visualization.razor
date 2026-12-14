@@ -1,0 +1,234 @@
+@page "/visualization"
+@using csharp_blazor.Services
+@inject AnalyticsService Analytics
+@inject IJSRuntime JS
+
+<PageTitle>VisualizationOfStatus</PageTitle>
+
+<div class="page">
+    <div class="row between">
+        <div>
+            <h1 class="page-title">Visualization of Status</h1>
+            <p class="page-sub">Live charts computed from the book-library database with DuckDB.</p>
+        </div>
+        <div class="row">
+            <span class="muted fs-12">Chart engine</span>
+            <select class="select" style="width: 170px" @bind="engine" @bind:after="OnEngineChanged">
+                <option value="echarts">ECharts (JS)</option>
+                <option value="scottplot">ScottPlot (C#)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid cols-kpi">
+        @foreach (var kpi in kpis)
+        {
+            <div class="kpi">
+                <div class="kpi-value">@kpi.Value</div>
+                <div class="kpi-label">@kpi.Label</div>
+            </div>
+        }
+    </div>
+
+    <div class="grid cols-2">
+        @if (engine == "echarts")
+        {
+            <ChartCard Title="Books by category" Subtitle="Histogram of titles per genre" ElementId="chart-genre-books" />
+            <ChartCard Title="Rental frequency" Subtitle="Share of loans per genre" ElementId="chart-genre-loans" />
+            <ChartCard Title="Stock level by week" Subtitle="Available copies vs. copies on loan · last 27 weeks" ElementId="chart-weekly-stock" />
+            <ChartCard Title="Most read books" Subtitle="Pages vs. loans · bubble size = number of loans" ElementId="chart-most-read" />
+        }
+        else
+        {
+            <SvgCard Title="Books by category" Subtitle="Histogram of titles per genre" Svg="@genreBooksSvg" />
+            <SvgCard Title="Rental frequency" Subtitle="Share of loans per genre" Svg="@genreLoansSvg" />
+            <SvgCard Title="Stock level by week" Subtitle="Available copies vs. copies on loan · last 27 weeks" Svg="@weeklyStockSvg" />
+            <SvgCard Title="Most read books" Subtitle="Pages vs. loans · bubble size = number of loans" Svg="@mostReadSvg" />
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly string[] Palette =
+    [
+        "#f59e0b", "#3b82f6", "#22c55e", "#ef4444", "#a855f7", "#06b6d4",
+        "#eab308", "#ec4899", "#14b8a6", "#f97316", "#8b5cf6",
+    ];
+
+    private List<(string Label, string Value)> kpis = [];
+    private List<Dictionary<string, object?>> genreBooks = [];
+    private List<Dictionary<string, object?>> genreLoans = [];
+    private List<Dictionary<string, object?>> weeklyStock = [];
+    private List<Dictionary<string, object?>> mostRead = [];
+
+    private string engine = "echarts";
+    private bool chartsDirty = true;
+    private string genreBooksSvg = "";
+    private string genreLoansSvg = "";
+    private string weeklyStockSvg = "";
+    private string mostReadSvg = "";
+
+    protected override void OnInitialized()
+    {
+        var totals = Analytics.Totals();
+        kpis =
+        [
+            ("Titles", Fmt.Text(totals["books"])),
+            ("Members", Fmt.Text(totals["members"])),
+            ("Loans", Fmt.Text(totals["loans"])),
+            ("Active loans", Fmt.Text(totals["active_loans"])),
+        ];
+        genreBooks = Analytics.GenreBooks();
+        genreLoans = Analytics.GenreLoans();
+        weeklyStock = Analytics.WeeklyStock();
+        mostRead = Analytics.MostRead();
+
+        genreBooksSvg = ChartService.GenreBooksSvg(genreBooks);
+        genreLoansSvg = ChartService.GenreLoansSvg(genreLoans);
+        weeklyStockSvg = ChartService.WeeklyStockSvg(weeklyStock);
+        mostReadSvg = ChartService.MostReadSvg(mostRead);
+    }
+
+    private void OnEngineChanged() => chartsDirty = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!chartsDirty || engine != "echarts") return;
+        chartsDirty = false;
+        await JS.InvokeVoidAsync("charts.render", "chart-genre-books", GenreBooksOption());
+        await JS.InvokeVoidAsync("charts.render", "chart-genre-loans", GenreLoansOption());
+        await JS.InvokeVoidAsync("charts.render", "chart-weekly-stock", WeeklyStockOption());
+        await JS.InvokeVoidAsync("charts.render", "chart-most-read", MostReadOption());
+    }
+
+    private Dictionary<string, object> GenreBooksOption() => new()
+    {
+        ["grid"] = new { left = 8, right = 8, top = 16, bottom = 40, containLabel = true },
+        ["tooltip"] = new { trigger = "axis" },
+        ["color"] = Palette,
+        ["xAxis"] = new
+        {
+            type = "category",
+            data = genreBooks.Select(row => Fmt.Text(row["genre"])).ToArray(),
+            axisLabel = new { rotate = 30, color = "#a3a3a3", fontSize = 10 },
+            axisTick = new { show = false },
+        },
+        ["yAxis"] = new
+        {
+            type = "value",
+            axisLabel = new { color = "#a3a3a3" },
+            splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+        },
+        ["series"] = new object[]
+        {
+            new
+            {
+                type = "bar",
+                barMaxWidth = 28,
+                colorBy = "data",
+                itemStyle = new { borderRadius = new[] { 3, 3, 0, 0 } },
+                label = new { show = true, position = "top", fontSize = 9, color = "#a3a3a3" },
+                data = genreBooks.Select(row => Fmt.Int(row["books"])).ToArray(),
+            },
+        },
+    };
+
+    private Dictionary<string, object> GenreLoansOption() => new()
+    {
+        ["color"] = Palette,
+        ["tooltip"] = new { trigger = "item" },
+        ["legend"] = new { type = "scroll", bottom = 0, textStyle = new { color = "#a3a3a3", fontSize = 10 } },
+        ["series"] = new object[]
+        {
+            new
+            {
+                type = "pie",
+                radius = new[] { "42%", "66%" },
+                center = new[] { "50%", "44%" },
+                itemStyle = new { borderColor = "#0a0a0a", borderWidth = 2 },
+                label = new { show = false },
+                data = genreLoans.Select(row => new { name = Fmt.Text(row["genre"]), value = Fmt.Int(row["loans"]) }).ToArray(),
+            },
+        },
+    };
+
+    private Dictionary<string, object> WeeklyStockOption() => new()
+    {
+        ["grid"] = new { left = 8, right = 12, top = 34, bottom = 8, containLabel = true },
+        ["tooltip"] = new { trigger = "axis" },
+        ["legend"] = new { top = 0, right = 0, textStyle = new { color = "#a3a3a3", fontSize = 10 } },
+        ["xAxis"] = new
+        {
+            type = "category",
+            boundaryGap = false,
+            data = weeklyStock.Select(row => Fmt.Text(row["week"])).ToArray(),
+            axisLabel = new { color = "#a3a3a3", fontSize = 10 },
+            axisTick = new { show = false },
+        },
+        ["yAxis"] = new
+        {
+            type = "value",
+            axisLabel = new { color = "#a3a3a3" },
+            splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+        },
+        ["series"] = new object[]
+        {
+            new
+            {
+                name = "Available",
+                type = "line",
+                smooth = true,
+                symbol = "circle",
+                symbolSize = 3,
+                data = weeklyStock.Select(row => Fmt.Int(row["available"])).ToArray(),
+                lineStyle = new { color = "#22c55e", width = 2 },
+                areaStyle = new { color = "rgba(34, 197, 94, 0.12)" },
+                label = new { show = true, position = "top", fontSize = 9, color = "#a3a3a3" },
+                labelLayout = new { hideOverlap = true },
+            },
+            new
+            {
+                name = "On loan",
+                type = "line",
+                smooth = true,
+                symbol = "none",
+                data = weeklyStock.Select(row => Fmt.Int(row["on_loan"])).ToArray(),
+                lineStyle = new { color = "#f59e0b", width = 2 },
+            },
+        },
+    };
+
+    private Dictionary<string, object> MostReadOption() => new()
+    {
+        ["grid"] = new { left = 8, right = 20, top = 24, bottom = 8, containLabel = true },
+        ["tooltip"] = new { trigger = "item" },
+        ["xAxis"] = new
+        {
+            type = "value",
+            name = "pages",
+            axisLabel = new { color = "#a3a3a3" },
+            splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+        },
+        ["yAxis"] = new
+        {
+            type = "value",
+            name = "loans",
+            axisLabel = new { color = "#a3a3a3" },
+            splitLine = new { lineStyle = new { color = "#1c1c1c" } },
+        },
+        ["series"] = new object[]
+        {
+            new
+            {
+                type = "scatter",
+                data = mostRead.Select((row, index) => new Dictionary<string, object?>
+                {
+                    ["name"] = Fmt.Text(row["title"]),
+                    ["value"] = new[] { Fmt.Int(row["pages"]), Fmt.Int(row["times_borrowed"]) },
+                    ["symbolSize"] = Math.Max(12, Math.Sqrt(Fmt.Int(row["times_borrowed"])) * 9),
+                    ["itemStyle"] = new { color = index == 0 ? "#f59e0b" : "#d4d4d4", opacity = 0.85 },
+                }).ToArray(),
+            },
+        },
+    };
+}

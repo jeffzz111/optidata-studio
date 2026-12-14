@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments :: layout('sql', ~{::section})}">
+<body>
+<section class="page">
+    <div>
+        <h1 class="page-title">SQL Studio</h1>
+        <p class="page-sub">A book-library dataset (books, members, loans) queried with DuckDB on the server.</p>
+    </div>
+
+    <div class="grid cols-main">
+        <div class="stack">
+            <form method="post" action="/sql" class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Query editor</div>
+                        <div class="panel-sub">Write SQL and run it against the seeded database.</div>
+                    </div>
+                    <button class="btn btn-sm" type="submit">Run query</button>
+                </div>
+                <textarea id="sqlEditor" name="sqlText" class="textarea sql-editor" th:text="${sqlText}"></textarea>
+                <div class="row between mt-2">
+                    <span class="muted fs-12">DuckDB ready · books, members, loans seeded</span>
+                    <span class="badge">server-side compute</span>
+                </div>
+            </form>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Result</div>
+                        <div class="panel-sub" th:if="${result == null}">Run a query to see results.</div>
+                        <div class="panel-sub" th:if="${result != null}"
+                             th:text="${result.rowcount} + ' rows'"></div>
+                    </div>
+                </div>
+                <div th:if="${error != null}" class="error-text" th:text="${error}"></div>
+                <div th:if="${result != null}">
+                    <div th:if="${result.columns.isEmpty()}" class="muted">Statement executed. No result set.</div>
+                    <div th:if="${!result.columns.isEmpty()}" class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th th:each="column : ${result.columns}" th:text="${column}"></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row : ${result.rows}">
+                                <td th:each="value : ${row}" th:text="${value}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2" th:if="${!result.columns.isEmpty()}">
+                        <a class="btn btn-outline btn-sm" href="/sql/export">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Example queries</div>
+                        <div class="panel-sub">Click one to load it into the editor.</div>
+                    </div>
+                </div>
+                <button th:each="example : ${examples}" type="button" class="example-btn"
+                        th:attr="data-sql=${example.sql()}"
+                        onclick="document.getElementById('sqlEditor').value = this.dataset.sql">
+                    <span th:text="${example.label()}"></span>
+                    <span class="example-desc" th:text="${example.description()}"></span>
+                </button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Schema</div>
+                        <div class="panel-sub">Tables seeded into DuckDB on load.</div>
+                    </div>
+                </div>
+                <div th:each="table : ${schema}" class="mb-2">
+                    <div class="row">
+                        <span class="mono fw-600" th:text="${table.name()}"></span>
+                        <span class="muted fs-11" th:text="${table.description()}"></span>
+                    </div>
+                    <div th:each="column : ${table.columns()}" class="row between fs-11 mono">
+                        <span th:text="${column[0]}"></span>
+                        <span class="muted" th:text="${column[1]}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

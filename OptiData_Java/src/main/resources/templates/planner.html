@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments :: layout('planner', ~{::section})}">
+<body>
+<section class="page">
+    <div>
+        <h1 class="page-title">Digitization Planner</h1>
+        <p class="page-sub">Schedule a queue of books across scanners and inspect the resulting Gantt chart.</p>
+    </div>
+
+    <div class="grid cols-kpi">
+        <div class="kpi"><div class="kpi-value" th:text="${#lists.size(planner.jobs())}"></div><div class="kpi-label">Titles queued</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="${schedule.totalPages()}"></div><div class="kpi-label">Total pages</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="|${schedule.makespan()} d|"></div><div class="kpi-label">Makespan</div></div>
+        <div class="kpi"><div class="kpi-value" th:text="|${#numbers.formatDecimal(schedule.averageUtilization() * 100, 1, 0)}%|"></div><div class="kpi-label">Avg. utilization</div></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div><div class="panel-title">Digitization schedule</div>
+                <div class="panel-sub" th:text="|${engine == 'echarts' ? 'ECharts' : 'JFreeChart'} Gantt · greedy scheduler in Java · ${schedule.makespan()} day makespan|"></div></div>
+            <form method="get" action="/planner" class="row">
+                <input type="hidden" name="scanners" th:value="${planner.scanners()}"/>
+                <input type="hidden" name="speed" th:value="${planner.speed()}"/>
+                <input type="hidden" name="rule" th:value="${planner.rule()}"/>
+                <select name="engine" class="select" style="width: 190px" onchange="this.form.submit()">
+                    <option value="echarts" th:selected="${engine == 'echarts'}">ECharts (JS)</option>
+                    <option value="jfree" th:selected="${engine == 'jfree'}">JFreeChart (Java)</option>
+                </select>
+            </form>
+        </div>
+        <div th:if="${engine == 'echarts'}" id="gantt-chart" class="chart" style="height: 420px"></div>
+        <img th:if="${engine != 'echarts'}" src="/charts/gantt.svg" alt="Digitization Gantt" style="width: 100%"/>
+
+        <hr class="divider"/>
+        <div class="panel-title">Scanner utilization</div>
+        <div class="grid cols-3 mt-2">
+            <div th:each="load : ${schedule.loads()}">
+                <div class="row between fs-11 muted">
+                    <span th:text="${load.name()}"></span>
+                    <span th:text="|${#numbers.formatDecimal(load.utilization() * 100, 1, 0)}% · ${load.busyDays()} busy days|"></span>
+                </div>
+                <div class="progress mt-2">
+                    <div class="progress-fill" th:style="|width: ${#numbers.formatDecimal(load.utilization() * 100, 1, 0)}%|"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid cols-2">
+        <div class="stack">
+            <div class="panel">
+                <div class="panel-head"><div><div class="panel-title">Planner settings</div>
+                    <div class="panel-sub">Capacity and scheduling rule for the digitization lab.</div></div></div>
+                <form method="post" action="/planner/settings" class="stack" style="gap: 12px">
+                    <div class="form-field">
+                        <label class="form-label">Scanners</label>
+                        <select class="select" name="scanners">
+                            <option th:each="count : ${ {1, 2, 3, 4, 5} }" th:value="${count}" th:text="|${count} scanners|"
+                                    th:selected="${count == planner.scanners()}"></option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Pages per scanner per day</label>
+                        <input type="number" class="input" name="speed" th:value="${planner.speed()}" min="50" max="2000" step="50"/>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Scheduling rule</label>
+                        <select class="select" name="rule">
+                            <option value="priority" th:selected="${planner.rule() == 'priority'}">Priority first</option>
+                            <option value="longest" th:selected="${planner.rule() == 'longest'}">Longest jobs first</option>
+                            <option value="shortest" th:selected="${planner.rule() == 'shortest'}">Shortest jobs first</option>
+                        </select>
+                    </div>
+                    <button class="btn" type="submit">Apply settings</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head"><div><div class="panel-title">Add a book</div>
+                    <div class="panel-sub">Queue another title for digitization.</div></div></div>
+                <form method="post" action="/planner/add" class="row" style="gap: 8px; align-items: flex-end">
+                    <input class="input flex-1" name="title" placeholder="Book title" required/>
+                    <input type="number" class="input" name="pages" value="300" min="1" style="width: 110px"/>
+                    <select class="select" name="priority" style="width: 150px">
+                        <option value="3">High priority</option>
+                        <option value="2" selected>Medium priority</option>
+                        <option value="1">Low priority</option>
+                    </select>
+                    <button class="btn" type="submit">Add</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Queue</div>
+                <div class="panel-sub" th:text="|${#lists.size(planner.jobs())} titles|"></div></div></div>
+            <div class="list-row" th:each="job : ${planner.jobs()}">
+                <span class="truncate" th:text="${job.title()}"></span>
+                <span class="row">
+                    <span class="mono muted" th:text="|${job.pages()} p|"></span>
+                    <span class="badge" th:text="${priorityLabels[job.priority()]}"></span>
+                    <form method="post" action="/planner/remove">
+                        <input type="hidden" name="jobId" th:value="${job.id()}"/>
+                        <button class="btn btn-ghost btn-sm" type="submit">✕</button>
+                    </form>
+                </span>
+            </div>
+        </div>
+    </div>
+
+<script th:inline="javascript" th:if="${engine == 'echarts'}">
+    const ganttTasks = /*[[${schedule.tasks()}]]*/ [];
+    const ganttLanes = /*[[${lanes}]]*/ [];
+    const ganttMakespan = /*[[${schedule.makespan()}]]*/ 1;
+    document.addEventListener('DOMContentLoaded', () => {
+        charts.renderGantt('gantt-chart', ganttLanes, ganttTasks, Math.max(ganttMakespan, 1));
+    });
+</script>
+</section>
+</body>
+</html>

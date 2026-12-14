@@ -1,0 +1,240 @@
+@page "/"
+@using csharp_blazor.Services
+@inject LibraryStore Store
+
+<PageTitle>SQL Studio</PageTitle>
+
+<div class="page">
+    <div>
+        <h1 class="page-title">SQL Studio</h1>
+        <p class="page-sub">A book-library dataset (books, members, loans) queried with DuckDB on the server.</p>
+    </div>
+
+    <div class="grid cols-main">
+        <div class="stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Query editor</div>
+                        <div class="panel-sub">Write SQL and run it against the seeded database.</div>
+                    </div>
+                    <button class="btn btn-sm" @onclick="Run">Run query</button>
+                </div>
+                <textarea class="textarea sql-editor" @bind="sqlText" @bind:event="oninput"></textarea>
+                <div class="row between mt-2">
+                    <span class="muted fs-12">DuckDB ready · books, members, loans seeded</span>
+                    <span class="badge">server-side compute</span>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Result</div>
+                        <div class="panel-sub">@resultSubtitle</div>
+                    </div>
+                </div>
+                @if (error is not null)
+                {
+                    <div class="error-text">@error</div>
+                }
+                else if (result is not null)
+                {
+                    @if (result.Columns.Count > 0)
+                    {
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        @foreach (var column in result.Columns)
+                                        {
+                                            <th>@column</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in result.Rows)
+                                    {
+                                        <tr>
+                                            @foreach (var cell in row)
+                                            {
+                                                <td>@Fmt.Cell(cell)</td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="muted">Statement executed. No result set.</p>
+                    }
+                }
+                else
+                {
+                    <p class="muted">Results appear here after you run a query.</p>
+                }
+            </section>
+        </div>
+
+        <div class="stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Example queries</div>
+                        <div class="panel-sub">Click one to load it into the editor.</div>
+                    </div>
+                </div>
+                @foreach (var example in ExampleQueries)
+                {
+                    <button class="example-btn @(sqlText == example.Sql ? "active" : "")" @onclick="() => sqlText = example.Sql">
+                        <span>@example.Label</span>
+                        <span class="example-desc">@example.Description</span>
+                    </button>
+                }
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Schema</div>
+                        <div class="panel-sub">Tables seeded into DuckDB on load.</div>
+                    </div>
+                </div>
+                @foreach (var table in SchemaOverview)
+                {
+                    <div class="mb-2">
+                        <div class="row">
+                            <span class="mono fw-600">@table.Name</span>
+                            <span class="muted fs-11">@table.Description</span>
+                        </div>
+                        @foreach (var column in table.Columns)
+                        {
+                            <div class="row between fs-11 mono">
+                                <span>@column.Name</span>
+                                <span class="muted">@column.Type</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+
+@code {
+    private sealed record ExampleQuery(string Label, string Description, string Sql);
+    private sealed record SchemaTable(string Name, string Description, IReadOnlyList<(string Name, string Type)> Columns);
+
+    private static readonly ExampleQuery[] ExampleQueries =
+    [
+        new("Active loans", "Every book currently out, with borrower and due date",
+            """
+            SELECT b.title, m.name AS member, l.loan_date, l.due_date,
+                   CASE WHEN l.due_date < current_date THEN 'OVERDUE' ELSE 'on time' END AS status
+            FROM loans l
+            JOIN books b USING (book_id)
+            JOIN members m USING (member_id)
+            WHERE l.return_date IS NULL
+            ORDER BY l.due_date
+            LIMIT 50;
+            """),
+        new("Most borrowed books", "Top 10 titles by number of loans",
+            """
+            SELECT b.title, b.author, count(*) AS times_borrowed
+            FROM loans l JOIN books b USING (book_id)
+            GROUP BY b.book_id, b.title, b.author
+            ORDER BY times_borrowed DESC, b.title
+            LIMIT 10;
+            """),
+        new("Genre popularity", "Share of all loans per genre",
+            """
+            SELECT b.genre, count(*) AS loans,
+                   round(count(*) * 100.0 / sum(count(*)) OVER (), 1) AS pct
+            FROM loans l JOIN books b USING (book_id)
+            GROUP BY b.genre ORDER BY loans DESC;
+            """),
+        new("Overdue loans", "Still out and past their due date",
+            """
+            SELECT b.title, m.name AS member, l.due_date,
+                   current_date - l.due_date AS days_overdue
+            FROM loans l
+            JOIN books b USING (book_id)
+            JOIN members m USING (member_id)
+            WHERE l.return_date IS NULL AND l.due_date < current_date
+            ORDER BY days_overdue DESC;
+            """),
+        new("Unpaid fines", "Loans with an outstanding late fee",
+            """
+            SELECT b.title, m.name AS member, l.due_date,
+                   CAST(GREATEST(0, COALESCE(l.return_date, current_date) - l.due_date) * 0.25 AS DOUBLE) AS fine,
+                   l.fine_paid
+            FROM loans l
+            JOIN books b USING (book_id)
+            JOIN members m USING (member_id)
+            WHERE GREATEST(0, COALESCE(l.return_date, current_date) - l.due_date) > 0
+              AND NOT l.fine_paid
+            ORDER BY fine DESC;
+            """),
+        new("Books per publisher", "Catalog size per publishing house",
+            """
+            SELECT publisher, count(*) AS titles, round(avg(pages)) AS avg_pages
+            FROM books GROUP BY publisher ORDER BY titles DESC, publisher;
+            """),
+        new("Available copies", "Copies on the shelf, per title",
+            """
+            SELECT b.title, b.copies_total, count(l.loan_id) AS on_loan,
+                   b.copies_total - count(l.loan_id) AS available
+            FROM books b
+            LEFT JOIN loans l ON l.book_id = b.book_id AND l.return_date IS NULL
+            GROUP BY b.book_id, b.title, b.copies_total
+            ORDER BY available ASC, b.title
+            LIMIT 15;
+            """),
+    ];
+
+    private static readonly SchemaTable[] SchemaOverview =
+    [
+        new("books", "30 titles with genre, publisher, ISBN and copies",
+        [
+            ("book_id", "INTEGER PK"), ("title", "VARCHAR"), ("author", "VARCHAR"), ("genre", "VARCHAR"),
+            ("published", "INTEGER"), ("pages", "INTEGER"), ("copies_total", "INTEGER"),
+            ("publisher", "VARCHAR"), ("isbn", "VARCHAR"),
+        ]),
+        new("members", "16 library members",
+        [
+            ("member_id", "INTEGER PK"), ("name", "VARCHAR"), ("email", "VARCHAR"),
+            ("joined", "DATE"), ("status", "VARCHAR"),
+        ]),
+        new("loans", "180 loans; return_date NULL = on loan",
+        [
+            ("loan_id", "INTEGER PK"), ("book_id", "INTEGER"), ("member_id", "INTEGER"),
+            ("loan_date", "DATE"), ("due_date", "DATE"), ("return_date", "DATE nullable"),
+            ("fine_paid", "BOOLEAN"),
+        ]),
+    ];
+
+    private string sqlText = ExampleQueries[0].Sql;
+    private QueryResult? result;
+    private string? error;
+    private string resultSubtitle = "Run a query to see results.";
+
+    private void Run()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            result = Store.RunSql(sqlText);
+            error = null;
+            watch.Stop();
+            resultSubtitle = $"{result.Rows.Count} rows · {watch.Elapsed.TotalMilliseconds:0.0} ms";
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+            result = null;
+            resultSubtitle = "Run a query to see results.";
+        }
+    }
+}

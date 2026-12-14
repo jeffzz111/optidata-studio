@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OptiData Studio - Technical Documentation</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111113;
+    --muted: #5b5b66;
+    --line: #e3e3e8;
+    --bg: #f5f5f7;
+    --paper: #ffffff;
+    --code-bg: #111113;
+    --accent: #111113;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 48px 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(17, 17, 19, 0.06);
+    overflow: hidden;
+  }
+  .cover {
+    padding: 48px 56px 36px;
+    background: var(--accent);
+    color: #fafafa;
+  }
+  .cover .kicker {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .cover h1 {
+    margin: 10px 0 6px;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .cover .subtitle { margin: 0; color: #d4d4d8; font-size: 16px; }
+  .cover .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 22px;
+    font-size: 12px;
+    color: #a1a1aa;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .content { padding: 40px 56px 56px; }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 1.6em 0 0.55em;
+  }
+  h1 { font-size: 28px; margin-top: 0; }
+  h2 { font-size: 21px; padding-top: 0.55em; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; }
+  h4 { font-size: 15px; }
+  p { margin: 0.65em 0; }
+  a { color: var(--ink); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+  ul, ol { margin: 0.6em 0; padding-left: 1.5em; }
+  li { margin: 0.28em 0; }
+  strong { font-weight: 600; }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    background: #f0f0f3;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: #e4e4e7;
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: 12.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0 1.4em;
+    font-size: 13.5px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--ink);
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  blockquote {
+    margin: 1em 0;
+    padding: 10px 16px;
+    border-left: 3px solid var(--ink);
+    background: #f7f7f9;
+    color: var(--muted);
+  }
+  blockquote p { margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12px; }
+    .page { border: none; box-shadow: none; border-radius: 0; }
+    .cover { padding: 32px 40px 24px; }
+    .content { padding: 24px 40px 40px; }
+    h2 { break-after: avoid; }
+    table, pre, blockquote { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="cover">
+      <div class="kicker">Technical Documentation</div>
+      <h1>OptiData Studio</h1>
+      <p class="subtitle">Book-library B/S demo - Java / Spring Boot edition</p>
+      <div class="meta"><span>Version 0.1.0</span><span>December 2026</span><span>Java 21 / Spring Boot / DuckDB / JFreeChart</span></div>
+    </header>
+    <main class="content">
+<h1>OptiData Studio - Java Edition</h1>
+<h2>Technical Documentation</h2>
+<p><strong>Project:</strong> Book-library B/S demo application (Java + Spring Boot stack) <strong>Version:</strong> 0.1.0 <strong>Date:</strong> December 2026 <strong>Stack:</strong> Java 21 · Spring Boot 3 · Thymeleaf · DuckDB JDBC · ECharts · JFreeChart</p>
+<hr />
+<h2>1. Executive summary</h2>
+<p>This edition implements the OptiData Studio book-library demo on the most popular Java web stack: <strong>Spring Boot</strong> with server-side rendering through <strong>Thymeleaf</strong>. It follows the browser/server (B/S) model: the browser is a thin client, and the Java server owns the database, the analytics, the compute and the page rendering.</p>
+<ul>
+<li><strong>Spring Boot / Spring MVC</strong> - web layer, routing and rendering.</li>
+<li><strong>DuckDB (JDBC)</strong> - the columnar analytical database running in the server's background.</li>
+<li><strong>ECharts + JFreeChart</strong> - the two visualization engines available side by side.</li>
+<li><strong>Java 21</strong> - services for analytics, scheduling, risk scoring and machine learning.</li>
+</ul>
+<hr />
+<h2>2. Product overview</h2>
+<table><thead><tr><th>Module</th><th>Route</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>SQL Studio</td><td>/</td><td>Ad-hoc SQL with examples, schema and result grid</td></tr>
+<tr><td>VisualizationOfStatus</td><td>/visualization</td><td>Four dashboard charts, ECharts or JFreeChart</td></tr>
+<tr><td>Circulation Analytics</td><td>/analytics</td><td>Six SQL analyses plus three ML insights</td></tr>
+<tr><td>Borrow-Return</td><td>/borrow-return</td><td>Tree, fees, paid gating, returns, fines, reputation</td></tr>
+<tr><td>Digitization Planner</td><td>/planner</td><td>Queue, settings, Gantt and utilization</td></tr>
+</tbody></table>
+<hr />
+<h2>3. Architecture</h2>
+<pre><code class="language-sql">
+┌──────────────────────────── Browser ────────────────────────────┐
+│  HTML pages rendered by Thymeleaf, hydrated by small JS         │
+│  ECharts charts / JFreeChart PNG images                          │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │ HTTP
+┌──────────────────────────────┴──────────────────────────────────┐
+│  Spring Boot (embedded Tomcat, port 8082)                        │
+│    ├── LibraryController   views + form actions                 │
+│    ├── LibraryStore        → DuckDB JDBC ── data/library.duckdb │
+│    ├── AnalyticsService    analytical SQL                        │
+│    ├── ChartService        JFreeChart PNG rendering              │
+│    ├── ComputeService      scheduler, risk, fees                 │
+│    ├── MlService           k-means, regression, anomalies        │
+│    └── PlannerService      shared planner state                  │
+└──────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The database lives in the background of the server process; the browser never accesses it directly. Every interaction is a normal HTTP request (form post or link), which keeps the model simple and stateless apart from the in-memory planner.</p>
+<h3>Why this stack</h3>
+<ul>
+<li>Spring Boot is the de-facto standard for Java web applications, with an embedded server and production defaults.</li>
+<li>Thymeleaf renders server-side HTML with direct access to Java model objects.</li>
+<li>DuckDB gives columnar, vectorised analytics without a separate database server, and its JDBC driver integrates into Spring's runtime.</li>
+</ul>
+<hr />
+<h2>4. Technology stack</h2>
+<table><thead><tr><th>Area</th><th>Choice</th><th>Version</th></tr></thead><tbody>
+<tr><td>Language</td><td>Java</td><td>21</td></tr>
+<tr><td>Web</td><td>Spring Boot (starter-web, starter-thymeleaf)</td><td>3.3.5</td></tr>
+<tr><td>Template engine</td><td>Thymeleaf</td><td>bundled</td></tr>
+<tr><td>Database</td><td>duckdb_jdbc</td><td>1.1.3</td></tr>
+<tr><td>Java charts</td><td>JFreeChart</td><td>1.5.4</td></tr>
+<tr><td>JS charts</td><td>ECharts</td><td>bundled</td></tr>
+</tbody></table>
+<blockquote>Versions are pinned to known-good releases in <code>pom.xml</code>; Maven Central was unreachable from this machine during the build, so they were not bumped to the newest available at packaging time.</blockquote>
+<hr />
+<h2>5. Data layer</h2>
+<h3>5.1 Schema</h3>
+<pre><code class="language-sql">
+books   book_id PK · title · author · genre · published · pages · copies_total · publisher · isbn
+members member_id PK · name · email · joined DATE · status
+loans   loan_id PK · book_id FK · member_id FK · loan_date · due_date · return_date NULL · fine_paid
+</code></pre>
+<p>Indexes: <code>loans(book_id)</code>, <code>loans(member_id)</code>, <code>loans(return_date)</code>.</p>
+<h3>5.2 Seeding</h3>
+<p><code>LibraryStore</code> seeds on first start inside a JDBC transaction:</p>
+<ol>
+<li>30 books and 16 members from immutable Java seed records.</li>
+<li>150 historical loans generated with modular arithmetic relative to today, plus one active loan per book.</li>
+<li>The demo borrower (member 1) is made chronically late.</li>
+</ol>
+<p>The database file is <code>data/library.duckdb</code>; delete it to reset.</p>
+<h3>5.3 Query execution</h3>
+<ul>
+<li>One <code>Connection</code> guarded by a lock (DuckDB is single-writer; JDBC connections are not thread-safe).</li>
+<li>All queries use <code>PreparedStatement</code> with bound parameters.</li>
+<li>Results stream through <code>ResultSet</code>; values are normalised (dates to ISO strings, decimals to doubles) before reaching templates.</li>
+<li>Mutations are single SQL statements; the seed is the only multi-statement transaction.</li>
+</ul>
+<h3>5.4 Large data sets</h3>
+<ul>
+<li>DuckDB is columnar and vectorised; the same SQL scales to millions of rows.</li>
+<li>CSV/Parquet bulk loading is available through SQL (<code>read_csv</code>, <code>read_parquet</code>).</li>
+<li>Indexes cover the hot paths; tables can be paginated with LIMIT/OFFSET.</li>
+<li>The store is the seam for a PostgreSQL swap in multi-user deployments.</li>
+</ul>
+<hr />
+<h2>6. Services</h2>
+<h3>6.1 ComputeService</h3>
+<ul>
+<li><strong>Greedy list scheduling:</strong> order jobs by the rule (priority / longest / shortest), assign each job to the scanner that frees first, makespan and utilization derived from the tasks.</li>
+<li><strong>Risk scoring:</strong> <code>min(100, min(overdue × 22, 40) + lateRatio × 45 + min(avgDaysLate × 1.5, 15) + (fines &gt; 0 ? 10 : 0))</code>, with bands; red above 70.</li>
+<li><strong>Rental fee:</strong> <code>max(1, ceil(pages / 100)) × $0.50</code>.</li>
+</ul>
+<h3>6.2 AnalyticsService</h3>
+<p>All analyses are SQL over DuckDB: summary KPIs, monthly circulation with a 3-month moving average window, genre performance with <code>FILTER</code> aggregates, RFM segmentation with <code>ntile</code>, demand Pareto with cumulative window sums, overdue aging buckets and inventory turnover.</p>
+<h3>6.3 MlService</h3>
+<p>Pure Java machine learning:</p>
+<ul>
+<li><strong>k-means</strong> over normalised borrower features with deterministic farthest-first seeding; clusters labelled Champions / Regulars / At risk.</li>
+<li><strong>Ordinary least squares</strong> regression for the loan forecast (slope, intercept, R², three-month forecast).</li>
+<li><strong>z-score anomaly detection</strong> on monthly loan volume.</li>
+</ul>
+<h3>6.4 ChartService</h3>
+<p>JFreeChart renderers to PNG for the dashboard charts (bar, pie, line, bubble via <code>XYBubbleRenderer</code>) and the Gantt (<code>TaskSeriesCollection</code> + <code>GanttRenderer</code>), styled for the dark theme. Served from <code>/charts/{name}.png</code>.</p>
+<hr />
+<h2>7. Modules and processes</h2>
+<h3>7.1 SQL Studio</h3>
+<p>The textarea posts SQL to <code>/sql</code>; the server executes it on DuckDB and renders the result table or the error inline. Example queries fill the editor via a small inline script.</p>
+<h3>7.2 VisualizationOfStatus</h3>
+<p><code>/visualization?engine=echarts|jfree</code> renders the same four charts:</p>
+<ul>
+<li><strong>ECharts</strong> - JSON options initialised by <code>static/js/charts.js</code>.</li>
+<li><strong>JFreeChart</strong> - server-rendered PNGs from <code>ChartService</code>.</li>
+</ul>
+<h3>7.3 Circulation Analytics</h3>
+<p>The page loads all analyses plus the ML results and renders KPI tiles, analytical tables, the cluster table, the regression summary and anomalies.</p>
+<h3>7.4 Borrow-Return</h3>
+<ol>
+<li>The borrower is chosen from the header (GET parameter).</li>
+<li>The tree is filtered by title/author, category, publisher, publication year and ISBN.</li>
+<li>Out-of-stock titles are greyed out, labelled red and disabled.</li>
+<li>Tick titles, choose the borrow length, payment method and mark the fee paid.</li>
+<li>The rent form inserts the loans and redirects back with a notice.</li>
+<li>Active loans can be returned inline with an optional fine-paid checkbox; recent returns can be marked paid.</li>
+</ol>
+<p>The reputation meter is fed by <code>ComputeService.scoreRisk</code> from the borrower's overdue loans, late-return ratio, average lateness and unpaid fines.</p>
+<h3>7.5 Digitization Planner</h3>
+<p>Settings, the job queue and the schedule share <code>PlannerService</code>. Each change recomputes the C#-equivalent Java scheduler; the Gantt renders with ECharts and can be exported as a JFreeChart PNG.</p>
+<hr />
+<h2>8. UI and theme</h2>
+<ul>
+<li>OpenCode-black dark theme: <code>#0a0a0a</code> background, <code>#0f0f0f</code> panels, <code>#262626</code> borders, off-white text.</li>
+<li>Sidebar navigation with a colorful library logo for this edition.</li>
+<li>Responsive grids; the design system is shared with the other editions.</li>
+</ul>
+<hr />
+<h2>9. Build and run</h2>
+<p><strong>Prerequisites:</strong> JDK 21+, Maven 3.9+.</p>
+<pre><code class="language-sql">
+mvn spring-boot:run
+</code></pre>
+<p>Open http://localhost:8082</p>
+<pre><code class="language-sql">
+mvn package     # builds target/optidata-java-0.1.0.jar
+</code></pre>
+<hr />
+<h2>10. Verification status</h2>
+<p>Verified on the packaging machine with JDK 21 (Temurin 21.0.13.1) and Maven 3.9.9:</p>
+<ul>
+<li><code>mvn package</code> - builds <code>target/optidata-java-0.1.0.jar</code> with zero compile errors.</li>
+<li>The app starts on port 8082 (Spring Boot 3.3.5, Tomcat 10.1).</li>
+<li>SQL Studio executed a query and returned 30 rows with formatted dates.</li>
+<li>VisualizationOfStatus rendered 4 ECharts canvases (13 genres, 27 weekly points) and the JFreeChart engine served 4 PNG images (640x280).</li>
+<li>Analytics, Borrow-Return (reputation 91/100 "High risk", red out-of-stock rows) and the Digitization Planner pages all returned HTTP 200 with their expected content.</li>
+</ul>
+<hr />
+<h2>11. Limitations</h2>
+<ul>
+<li>Planner state is shared in memory (single-user demo).</li>
+<li>DuckDB allows one writer; only one server process may open the database.</li>
+<li>The scheduler is a heuristic, not an exact solver.</li>
+<li>ECharts tooltips are limited to static options (no JS function formatters from the server side).</li>
+</ul>
+<hr />
+<h2>12. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>mvn</code> not found</td><td>Maven missing</td><td>Install Maven or use an IDE-managed build</td></tr>
+<tr><td>Unsupported class file version</td><td>Old JDK</td><td>Use JDK 21+</td></tr>
+<tr><td>Database locked</td><td>Another server instance</td><td>Stop it first</td></tr>
+<tr><td>Port 8082 in use</td><td>Another app</td><td>Change <code>server.port</code></td></tr>
+<tr><td>Thymeleaf template error</td><td>SpEL on records</td><td>Templates call record accessors (<code>x.field()</code>)</td></tr>
+</tbody></table>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,238 @@
+@page "/planner"
+@using csharp_blazor.Services
+@inject IJSRuntime JS
+
+<PageTitle>Digitization Planner</PageTitle>
+
+<div class="page">
+    <div>
+        <h1 class="page-title">Digitization Planner</h1>
+        <p class="page-sub">Schedule a queue of books across scanners and inspect the resulting Gantt chart.</p>
+    </div>
+
+    <div class="grid cols-kpi">
+        <div class="kpi">
+            <div class="kpi-value">@jobs.Count</div>
+            <div class="kpi-label">Titles queued</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-value">@schedule.TotalPages.ToString("N0")</div>
+            <div class="kpi-label">Total pages</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-value">@schedule.Makespan d</div>
+            <div class="kpi-label">Makespan</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-value">@Math.Round(schedule.AverageUtilization * 100)%</div>
+            <div class="kpi-label">Avg. utilization</div>
+        </div>
+    </div>
+
+    <div class="planner-grid">
+        <div class="stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Planner settings</div>
+                        <div class="panel-sub">Capacity and scheduling rule for the digitization lab.</div>
+                    </div>
+                </div>
+                <div class="stack" style="gap: 12px">
+                    <div class="form-field">
+                        <label class="form-label">Scanners</label>
+                        <select class="select" @bind="scannerCount" @bind:after="MarkDirty">
+                            @for (var i = 1; i <= 5; i++)
+                            {
+                                <option value="@i">@i scanners</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Pages per scanner per day</label>
+                        <input type="number" class="input" min="50" max="2000" step="50"
+                               @bind="pagesPerDay" @bind:after="MarkDirty" />
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Scheduling rule</label>
+                        <select class="select" @bind="rule" @bind:after="MarkDirty">
+                            <option value="priority">Priority first</option>
+                            <option value="longest">Longest jobs first</option>
+                            <option value="shortest">Shortest jobs first</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Add a book</div>
+                        <div class="panel-sub">Queue another title for digitization.</div>
+                    </div>
+                </div>
+                <div class="stack" style="gap: 10px">
+                    <input class="input" placeholder="Book title" @bind="newTitle" @bind:event="oninput" />
+                    <div class="row" style="gap: 8px">
+                        <input type="number" class="input flex-1" min="1" @bind="newPages" />
+                        <select class="select flex-1" @bind="newPriority">
+                            <option value="3">High priority</option>
+                            <option value="2">Medium priority</option>
+                            <option value="1">Low priority</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-block" @onclick="AddJob">Add to queue</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Digitization schedule</div>
+                    <div class="panel-sub">@(engine == "echarts" ? "ECharts" : "ScottPlot") Gantt · greedy scheduler in C# · @schedule.Makespan day makespan</div>
+                </div>
+                <select class="select" style="width: 170px" @bind="engine" @bind:after="MarkDirty">
+                    <option value="echarts">ECharts (JS)</option>
+                    <option value="scottplot">ScottPlot (C#)</option>
+                </select>
+            </div>
+
+            @if (jobs.Count == 0)
+            {
+                <p class="muted">Add a job to see the schedule.</p>
+            }
+            else if (engine == "echarts")
+            {
+                <div id="gantt-chart" class="chart" style="height: 390px"></div>
+            }
+            else
+            {
+                <div class="chart-svg">@((MarkupString)ganttSvg)</div>
+                <div class="legend">
+                    @foreach (var priority in new[] { 3, 2, 1 })
+                    {
+                        <span><span class="legend-swatch" style="background: @PriorityColor(priority)"></span>@ComputeService.PriorityLabels[priority] priority</span>
+                    }
+                </div>
+            }
+
+            <div class="divider"></div>
+            <div class="panel-title">Scanner utilization</div>
+            @foreach (var load in schedule.Loads)
+            {
+                <div class="mt-2">
+                    <div class="row between fs-11 muted">
+                        <span>@load.Name</span>
+                        <span>@Math.Round(load.Utilization * 100)% · @load.BusyDays busy days</span>
+                    </div>
+                    <div class="progress mt-2">
+                        <div class="progress-fill" style="width: @(Math.Round(load.Utilization * 100))%"></div>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <div class="stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Queue</div>
+                        <div class="panel-sub">@jobs.Count titles · @schedule.TotalPages.ToString("N0") pages</div>
+                    </div>
+                </div>
+                @if (jobs.Count == 0)
+                {
+                    <p class="muted">Queue is empty.</p>
+                }
+                @foreach (var job in jobs)
+                {
+                    <div class="list-row">
+                        <span class="truncate">@job.Title</span>
+                        <span class="row">
+                            <span class="mono muted">@job.Pages p</span>
+                            <span class="badge" style="color: @PriorityColor(job.Priority); border-color: @PriorityColor(job.Priority)">@ComputeService.PriorityLabels[job.Priority]</span>
+                            <button class="btn btn-ghost btn-icon" @onclick="() => RemoveJob(job.Id)" aria-label="Remove @job.Title">✕</button>
+                        </span>
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly DigitizationJob[] DefaultJobs =
+    [
+        new("job-1", "Meditations", 254, 2),
+        new("job-2", "The Art of War", 112, 3),
+        new("job-3", "Dune", 620, 2),
+        new("job-4", "War and Peace", 1225, 1),
+        new("job-5", "Clean Code", 464, 2),
+        new("job-6", "The Odyssey", 560, 1),
+        new("job-7", "Sapiens", 498, 2),
+        new("job-8", "Thinking, Fast and Slow", 499, 3),
+        new("job-9", "The Little Prince", 96, 1),
+        new("job-10", "Crime and Punishment", 671, 2),
+    ];
+
+    private List<DigitizationJob> jobs = [.. DefaultJobs];
+    private int scannerCount = 3;
+    private int pagesPerDay = 300;
+    private string rule = "priority";
+    private string newTitle = "";
+    private int newPages = 300;
+    private int newPriority = 2;
+    private int nextId = 11;
+    private bool chartDirty = true;
+    private string engine = "echarts";
+
+    private ScheduleResult schedule => ComputeService.Schedule(jobs, scannerCount, pagesPerDay, rule);
+
+    private string ganttSvg => ChartService.GanttSvg(schedule);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!chartDirty || jobs.Count == 0 || engine != "echarts") return;
+        chartDirty = false;
+
+        var current = schedule;
+        await JS.InvokeVoidAsync(
+            "charts.renderGantt",
+            "gantt-chart",
+            current.Loads.Select(load => load.Name).ToArray(),
+            current.Tasks.Select(task => new
+            {
+                scanner = task.Scanner,
+                start = task.StartDay,
+                end = task.EndDay,
+                title = task.Title,
+                pages = task.Pages,
+                priority = task.Priority,
+            }).ToArray(),
+            Math.Max(current.Makespan, 1));
+    }
+
+    private void MarkDirty() => chartDirty = true;
+
+    private void AddJob()
+    {
+        if (string.IsNullOrWhiteSpace(newTitle) || newPages <= 0) return;
+        jobs.Add(new DigitizationJob($"job-{nextId++}", newTitle.Trim(), newPages, newPriority));
+        newTitle = "";
+        chartDirty = true;
+    }
+
+    private void RemoveJob(string id)
+    {
+        jobs.RemoveAll(job => job.Id == id);
+        chartDirty = true;
+    }
+
+    private static string PriorityColor(int priority) => priority switch
+    {
+        1 => "#3b82f6",
+        2 => "#f59e0b",
+        _ => "#ef4444",
+    };
+}
